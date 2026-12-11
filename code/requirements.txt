@@ -1,0 +1,5 @@
+# Python 3.11+. Tested with PyTorch 2.14.1 (MPS backend) on macOS 26.5.
+# A LaTeX distribution with latexmk is also needed to build the paper.
+torch
+numpy
+matplotlib
