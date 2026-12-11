@@ -1,0 +1,11 @@
+sst_k16_tempattn_full s1 step 0 loss 0.6485 0s
+sst_k16_tempattn_full s1 step 250 loss 0.2236 71s
+sst_k16_tempattn_full s1 step 500 loss 0.0741 116s
+sst_k16_tempattn_full s1 step 750 loss 0.0678 154s
+sst_k16_tempattn_full s1 step 1000 loss 0.0380 191s
+sst_k16_tempattn_full s1 step 1250 loss 0.0499 223s
+sst_k16_tempattn_full s1 step 1500 loss 0.0431 260s
+sst_k16_tempattn_full s1 step 1750 loss 0.0398 293s
+sst_k16_tempattn_full s1 step 1999 loss 0.0421 323s
+DONE sst_k16_tempattn_full s1 val_mse 0.0819 params 1027203 time 324s
+EVAL sst_k16_tempattn_full s1 fp32 kv: success 0.427

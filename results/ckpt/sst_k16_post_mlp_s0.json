@@ -1,0 +1,16 @@
+{
+ "name": "sst_k16_post_mlp",
+ "seed": 0,
+ "cfg": {
+  "kind": "sst",
+  "k": 16,
+  "scorer": "post_mlp",
+  "d": 128,
+  "heads": 4,
+  "vocab": 11
+ },
+ "val_mse": 0.035940138171080965,
+ "params": 1095076,
+ "train_time_s": 631.0397439002991,
+ "steps": 2000
+}

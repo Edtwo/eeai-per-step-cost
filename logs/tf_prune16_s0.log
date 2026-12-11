@@ -1,0 +1,11 @@
+tf_prune16 s0 step 0 loss 0.7219 2s
+tf_prune16 s0 step 250 loss 0.0340 226s
+tf_prune16 s0 step 500 loss 0.0239 359s
+tf_prune16 s0 step 750 loss 0.0254 443s
+tf_prune16 s0 step 1000 loss 0.0201 498s
+tf_prune16 s0 step 1250 loss 0.0136 552s
+tf_prune16 s0 step 1500 loss 0.0166 607s
+tf_prune16 s0 step 1750 loss 0.0090 662s
+tf_prune16 s0 step 1999 loss 0.0062 715s
+DONE tf_prune16 s0 val_mse 0.0398 params 1225347 time 724s
+EVAL tf_prune16 s0 fp32 kv: success 0.983

@@ -1,0 +1,13 @@
+{
+ "success": 0.25666666666666665,
+ "per_task": [
+  0.24,
+  0.25,
+  0.28
+ ],
+ "mean_steps": 30.532467532467532,
+ "name": "tf_prune16_full",
+ "seed": 0,
+ "precision": "fp32",
+ "mode": "kv"
+}

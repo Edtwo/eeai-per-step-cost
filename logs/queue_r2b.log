@@ -1,0 +1,2 @@
+OK (SUITE=mem python3 evaluate.py --name tf_full --seed 0 --precision fp32 --mode kv) > ../lo
+QUEUE_DONE

@@ -1,0 +1,11 @@
+sst_k16_random s1 step 0 loss 0.6591 0s
+sst_k16_random s1 step 250 loss 0.0992 83s
+sst_k16_random s1 step 500 loss 0.0633 153s
+sst_k16_random s1 step 750 loss 0.1187 213s
+sst_k16_random s1 step 1000 loss 0.0992 268s
+sst_k16_random s1 step 1250 loss 0.0865 323s
+sst_k16_random s1 step 1500 loss 0.1089 377s
+sst_k16_random s1 step 1750 loss 0.0684 431s
+sst_k16_random s1 step 1999 loss 0.0705 485s
+DONE sst_k16_random s1 val_mse 0.0975 params 1095076 time 486s
+EVAL sst_k16_random s1 fp32 recompute: success 0.893

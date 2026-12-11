@@ -1,0 +1,16 @@
+{
+ "name": "tf_prune16",
+ "seed": 0,
+ "cfg": {
+  "kind": "tf",
+  "layers": 4,
+  "prune_k": 16,
+  "d": 128,
+  "heads": 4,
+  "vocab": 11
+ },
+ "val_mse": 0.03975709446654323,
+ "params": 1225347,
+ "train_time_s": 723.8704760074615,
+ "steps": 2000
+}

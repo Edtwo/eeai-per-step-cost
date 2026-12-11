@@ -1,0 +1,12 @@
+SUITE=mem python3 pretrain_tokenizer.py > ../logs/mem/pretrain.log 2>&1
+(SUITE=mem python3 train.py --name sst_k16 --seed 0 --steps 2000 && SUITE=mem python3 evaluate.py --name sst_k16 --seed 0 --precision fp32 --mode recompute) > ../logs/mem/sst_k16_s0.log 2>&1
+(SUITE=mem python3 train.py --name tf --seed 0 --steps 2000 && SUITE=mem python3 evaluate.py --name tf --seed 0 --precision fp32 --mode kv) > ../logs/mem/tf_s0.log 2>&1
+(SUITE=mem python3 train.py --name sst_k16_tempattn_full --seed 0 --steps 2000 && SUITE=mem python3 evaluate.py --name sst_k16_tempattn_full --seed 0 --precision fp32 --mode kv) > ../logs/mem/sst_k16_tempattn_full_s0.log 2>&1
+(SUITE=mem python3 train.py --name tf_prune16_full --seed 0 --steps 2000 && SUITE=mem python3 evaluate.py --name tf_prune16_full --seed 0 --precision fp32 --mode kv) > ../logs/mem/tf_prune16_full_s0.log 2>&1
+(SUITE=mem python3 train.py --name sst_k16 --seed 1 --steps 2000 && SUITE=mem python3 evaluate.py --name sst_k16 --seed 1 --precision fp32 --mode recompute) > ../logs/mem/sst_k16_s1.log 2>&1
+(SUITE=mem python3 train.py --name frame_k64 --seed 0 --steps 2000 && SUITE=mem python3 evaluate.py --name frame_k64 --seed 0 --precision fp32 --mode recompute) > ../logs/mem/frame_k64_s0.log 2>&1
+(SUITE=mem python3 train.py --name sst_k16_tempattn --seed 0 --steps 2000 && SUITE=mem python3 evaluate.py --name sst_k16_tempattn --seed 0 --precision fp32 --mode kv) > ../logs/mem/sst_k16_tempattn_s0.log 2>&1
+(SUITE=std python3 train.py --name sst_k16_random --seed 1 --steps 2000 && SUITE=std python3 evaluate.py --name sst_k16_random --seed 1 --precision fp32 --mode recompute) > ../logs/sst_k16_random_s1.log 2>&1
+(SUITE=std python3 train.py --name sst_k16_random --seed 2 --steps 2000 && SUITE=std python3 evaluate.py --name sst_k16_random --seed 2 --precision fp32 --mode recompute) > ../logs/sst_k16_random_s2.log 2>&1
+(SUITE=std python3 train.py --name frame_k64 --seed 0 --steps 2000 && SUITE=std python3 evaluate.py --name frame_k64 --seed 0 --precision fp32 --mode recompute) > ../logs/frame_k64_s0.log 2>&1
+(SUITE=mem python3 train.py --name sst_k16 --seed 2 --steps 2000 && SUITE=mem python3 evaluate.py --name sst_k16 --seed 2 --precision fp32 --mode recompute) > ../logs/mem/sst_k16_s2.log 2>&1

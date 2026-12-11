@@ -1,0 +1,11 @@
+sst_k16_post_mlp s1 step 0 loss 0.6589 0s
+sst_k16_post_mlp s1 step 250 loss 0.0727 90s
+sst_k16_post_mlp s1 step 500 loss 0.0493 172s
+sst_k16_post_mlp s1 step 750 loss 0.0282 248s
+sst_k16_post_mlp s1 step 1000 loss 0.0203 320s
+sst_k16_post_mlp s1 step 1250 loss 0.0135 394s
+sst_k16_post_mlp s1 step 1500 loss 0.0168 466s
+sst_k16_post_mlp s1 step 1750 loss 0.0099 539s
+sst_k16_post_mlp s1 step 1999 loss 0.0130 610s
+DONE sst_k16_post_mlp s1 val_mse 0.0385 params 1095076 time 611s
+EVAL sst_k16_post_mlp s1 fp32 recompute: success 0.970

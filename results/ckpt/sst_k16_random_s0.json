@@ -1,0 +1,16 @@
+{
+ "name": "sst_k16_random",
+ "seed": 0,
+ "cfg": {
+  "kind": "sst",
+  "k": 16,
+  "scorer": "random",
+  "d": 128,
+  "heads": 4,
+  "vocab": 11
+ },
+ "val_mse": 0.10261498549390506,
+ "params": 1095076,
+ "train_time_s": 875.8533229827881,
+ "steps": 2000
+}

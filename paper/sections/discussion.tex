@@ -1,0 +1,7 @@
+\section{Discussion and Conclusion}
+\label{sec:discussion}
+
+Breaking down each frame into a single block and combining them over time helps to separate the cost of understanding from the length of the context, while still keeping important time-based information. When frames are condensed, the choice of how to integrate them over time and which parts to cut out becomes less important compared to the initial step of turning each frame into a single block. What's key is that the speed improvement over other methods comes mainly from how deep we process each frame, rather than how many frames are in the sequence - and this is something that needs to be tested with more complex visual processing tools.
+
+\paragraph{Limitations.}
+There are a few limitations to consider. First, we need to remember that TablePix and TablePix-Mem are just simulated 2D environments - we still have to test them on real robots and LIBERO~\cite{liu2023libero} to see how they really work. Another issue is that our main tests only looked at three different scenarios, which isn't enough to account for all the possible variations. Also, the policies we trained have about 1 million parameters, and the bigger model we used had random weights. Finally, when we measured how long things took, we were using an Apple M4 GPU, so the exact times might be different on other hardware, even if the overall pattern stays the same.

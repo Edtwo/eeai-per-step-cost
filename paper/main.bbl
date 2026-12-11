@@ -1,0 +1,294 @@
+\begin{thebibliography}{42}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Brohan et~al.(2023)Brohan, Brown, Carbajal, Chebotar,
+  et~al.]{brohan2023rt2}
+A.~Brohan, N.~Brown, J.~Carbajal, Y.~Chebotar, et~al.
+\newblock {RT-2}: Vision-language-action models transfer web knowledge to
+  robotic control.
+\newblock In \emph{Conference on Robot Learning (CoRL)}, 2023.
+
+\bibitem[Kim et~al.(2024)Kim, Pertsch, Karamcheti, Xiao, Balakrishna, Nair,
+  Rafailov, Foster, Lam, Sanketi, Vuong, Kollar, Burchfiel, Tedrake, Sadigh,
+  Levine, Liang, and Finn]{kim2024openvla}
+M.~J. Kim, K.~Pertsch, S.~Karamcheti, T.~Xiao, A.~Balakrishna, S.~Nair,
+  R.~Rafailov, E.~Foster, G.~Lam, P.~Sanketi, Q.~Vuong, T.~Kollar,
+  B.~Burchfiel, R.~Tedrake, D.~Sadigh, S.~Levine, P.~Liang, and C.~Finn.
+\newblock {OpenVLA}: An open-source vision-language-action model.
+\newblock In \emph{Conference on Robot Learning (CoRL)}, 2024.
+
+\bibitem[{Octo Model Team} et~al.(2024){Octo Model Team}, Ghosh, Walke,
+  Pertsch, Black, Mees, et~al.]{octo2024}
+{Octo Model Team}, D.~Ghosh, H.~Walke, K.~Pertsch, K.~Black, O.~Mees, et~al.
+\newblock Octo: An open-source generalist robot policy.
+\newblock In \emph{Robotics: Science and Systems (RSS)}, 2024.
+
+\bibitem[Black et~al.(2024)Black, Brown, Driess, Esmail, Equi, Finn,
+  et~al.]{black2024pi0}
+K.~Black, N.~Brown, D.~Driess, A.~Esmail, M.~Equi, C.~Finn, et~al.
+\newblock $\pi_0$: A vision-language-action flow model for general robot
+  control.
+\newblock \emph{arXiv preprint arXiv:2410.24164}, 2024.
+
+\bibitem[Zhao et~al.(2023)Zhao, Kumar, Levine, and Finn]{zhao2023act}
+T.~Z. Zhao, V.~Kumar, S.~Levine, and C.~Finn.
+\newblock Learning fine-grained bimanual manipulation with low-cost hardware.
+\newblock In \emph{Robotics: Science and Systems (RSS)}, 2023.
+
+\bibitem[Kim et~al.(2025)Kim, Finn, and Liang]{kim2025oft}
+M.~J. Kim, C.~Finn, and P.~Liang.
+\newblock Fine-tuning vision-language-action models: Optimizing speed and
+  success.
+\newblock \emph{arXiv preprint arXiv:2502.19645}, 2025.
+
+\bibitem[Pertsch et~al.(2025)Pertsch, Stachowicz, Ichter, Driess, Nair, Vuong,
+  Mees, Finn, and Levine]{pertsch2025fast}
+K.~Pertsch, K.~Stachowicz, B.~Ichter, D.~Driess, S.~Nair, Q.~Vuong, O.~Mees,
+  C.~Finn, and S.~Levine.
+\newblock {FAST}: Efficient action tokenization for vision-language-action
+  models.
+\newblock \emph{arXiv preprint arXiv:2501.09747}, 2025.
+
+\bibitem[Yue et~al.(2024)Yue, Wang, Kang, Han, Wang, Song, Feng, and
+  Huang]{yue2024deer}
+Y.~Yue, Y.~Wang, B.~Kang, Y.~Han, S.~Wang, S.~Song, J.~Feng, and G.~Huang.
+\newblock {DeeR-VLA}: Dynamic inference of multimodal large language models for
+  efficient robot execution.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2024.
+
+\bibitem[Gu and Dao(2024)]{gu2024mamba}
+A.~Gu and T.~Dao.
+\newblock Mamba: Linear-time sequence modeling with selective state spaces.
+\newblock In \emph{Conference on Language Modeling (COLM)}, 2024.
+
+\bibitem[Dettmers et~al.(2022)Dettmers, Lewis, Belkada, and
+  Zettlemoyer]{dettmers2022llmint8}
+T.~Dettmers, M.~Lewis, Y.~Belkada, and L.~Zettlemoyer.
+\newblock {LLM.int8()}: 8-bit matrix multiplication for transformers at scale.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2022.
+
+\bibitem[Frantar et~al.(2023)Frantar, Ashkboos, Hoefler, and
+  Alistarh]{frantar2023gptq}
+E.~Frantar, S.~Ashkboos, T.~Hoefler, and D.~Alistarh.
+\newblock {GPTQ}: Accurate post-training quantization for generative
+  pre-trained transformers.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2023.
+
+\bibitem[Brohan et~al.(2023)Brohan, Brown, Carbajal, Chebotar,
+  et~al.]{brohan2023rt1}
+A.~Brohan, N.~Brown, J.~Carbajal, Y.~Chebotar, et~al.
+\newblock {RT-1}: Robotics transformer for real-world control at scale.
+\newblock In \emph{Robotics: Science and Systems (RSS)}, 2023.
+
+\bibitem[{Open X-Embodiment Collaboration}(2024)]{oxe2024}
+{Open X-Embodiment Collaboration}.
+\newblock Open {X}-embodiment: Robotic learning datasets and {RT-X} models.
+\newblock In \emph{IEEE International Conference on Robotics and Automation
+  (ICRA)}, 2024.
+
+\bibitem[Liu et~al.(2023)Liu, Zhu, Gao, Feng, Liu, Zhu, and
+  Stone]{liu2023libero}
+B.~Liu, Y.~Zhu, C.~Gao, Y.~Feng, Q.~Liu, Y.~Zhu, and P.~Stone.
+\newblock {LIBERO}: Benchmarking knowledge transfer for lifelong robot
+  learning.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)
+  Datasets and Benchmarks Track}, 2023.
+
+\bibitem[Mees et~al.(2022)Mees, Hermann, Rosete-Beas, and
+  Burgard]{mees2022calvin}
+O.~Mees, L.~Hermann, E.~Rosete-Beas, and W.~Burgard.
+\newblock {CALVIN}: A benchmark for language-conditioned policy learning for
+  long-horizon robot manipulation tasks.
+\newblock \emph{IEEE Robotics and Automation Letters}, 2022.
+
+\bibitem[Chi et~al.(2023)Chi, Feng, Du, Xu, Cousineau, Burchfiel, and
+  Song]{chi2023diffusion}
+C.~Chi, S.~Feng, Y.~Du, Z.~Xu, E.~Cousineau, B.~Burchfiel, and S.~Song.
+\newblock Diffusion policy: Visuomotor policy learning via action diffusion.
+\newblock In \emph{Robotics: Science and Systems (RSS)}, 2023.
+
+\bibitem[Wen et~al.(2024)Wen, Zhu, Li, Zhu, Wu, Xu, et~al.]{wen2024tinyvla}
+J.~Wen, Y.~Zhu, J.~Li, M.~Zhu, K.~Wu, Z.~Xu, et~al.
+\newblock {TinyVLA}: Towards fast, data-efficient vision-language-action models
+  for robotic manipulation.
+\newblock \emph{arXiv preprint arXiv:2409.12514}, 2024.
+
+\bibitem[Xu et~al.(2025)]{xu2025vlacache}
+S.~Xu et~al.
+\newblock {VLA-Cache}: Efficient vision-language-action manipulation via
+  adaptive token caching.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2025.
+
+\bibitem[Yang et~al.(2025)Yang, Wang, et~al.]{yang2025efficientvla}
+Y.~Yang, Y.~Wang, et~al.
+\newblock {EfficientVLA}: Training-free acceleration and compression for
+  vision-language-action models.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2025.
+
+\bibitem[Liu et~al.(2024)Liu, Liu, Wang, An, Li, Zhou, Yang, Zhang, Guo, and
+  Zhang]{liu2024robomamba}
+J.~Liu, M.~Liu, Z.~Wang, P.~An, X.~Li, K.~Zhou, S.~Yang, R.~Zhang, Y.~Guo, and
+  S.~Zhang.
+\newblock {RoboMamba}: Efficient vision-language-action model for robotic
+  reasoning and manipulation.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2024.
+
+\bibitem[Jia et~al.(2024)]{jia2024mail}
+X.~Jia et~al.
+\newblock {MaIL}: Improving imitation learning with selective state space
+  models.
+\newblock In \emph{Conference on Robot Learning (CoRL)}, 2024.
+
+\bibitem[Ota(2024)]{ota2024decisionmamba}
+T.~Ota.
+\newblock Decision {Mamba}: Reinforcement learning via sequence modeling with
+  selective state spaces.
+\newblock \emph{arXiv preprint arXiv:2403.19925}, 2024.
+
+\bibitem[Ryoo et~al.(2021)Ryoo, Piergiovanni, Arnab, Dehghani, and
+  Angelova]{ryoo2021tokenlearner}
+M.~S. Ryoo, A.~Piergiovanni, A.~Arnab, M.~Dehghani, and A.~Angelova.
+\newblock {TokenLearner}: Adaptive space-time tokenization for videos.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2021.
+
+\bibitem[Alayrac et~al.(2022)]{alayrac2022flamingo}
+J.-B. Alayrac et~al.
+\newblock Flamingo: a visual language model for few-shot learning.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2022.
+
+\bibitem[Li et~al.(2023)Li, Li, Savarese, and Hoi]{li2023blip2}
+J.~Li, D.~Li, S.~Savarese, and S.~Hoi.
+\newblock {BLIP-2}: Bootstrapping language-image pre-training with frozen image
+  encoders and large language models.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2023.
+
+\bibitem[Li et~al.(2024{\natexlab{a}})]{li2024roboflamingo}
+X.~Li et~al.
+\newblock Vision-language foundation models as effective robot imitators.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2024{\natexlab{a}}.
+
+\bibitem[Li et~al.(2024{\natexlab{b}})Li, Wang, and Jia]{li2024llamavid}
+Y.~Li, C.~Wang, and J.~Jia.
+\newblock {LLaMA-VID}: An image is worth 2 tokens in large language models.
+\newblock In \emph{European Conference on Computer Vision (ECCV)},
+  2024{\natexlab{b}}.
+
+\bibitem[Rao et~al.(2021)Rao, Zhao, Liu, Lu, Zhou, and
+  Hsieh]{rao2021dynamicvit}
+Y.~Rao, W.~Zhao, B.~Liu, J.~Lu, J.~Zhou, and C.-J. Hsieh.
+\newblock {DynamicViT}: Efficient vision transformers with dynamic token
+  sparsification.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2021.
+
+\bibitem[Liang et~al.(2022)Liang, Ge, Tong, Song, Wang, and Xie]{liang2022evit}
+Y.~Liang, C.~Ge, Z.~Tong, Y.~Song, J.~Wang, and P.~Xie.
+\newblock Not all patches are what you need: Expediting vision transformers via
+  token reorganizations.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2022.
+
+\bibitem[Bolya et~al.(2023)Bolya, Fu, Dai, Zhang, Feichtenhofer, and
+  Hoffman]{bolya2023tome}
+D.~Bolya, C.-Y. Fu, X.~Dai, P.~Zhang, C.~Feichtenhofer, and J.~Hoffman.
+\newblock Token merging: Your {ViT} but faster.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2023.
+
+\bibitem[Chen et~al.(2024)Chen, Zhao, Liu, Bai, Lin, Zhou, and
+  Chang]{chen2024fastv}
+L.~Chen, H.~Zhao, T.~Liu, S.~Bai, J.~Lin, C.~Zhou, and B.~Chang.
+\newblock An image is worth 1/2 tokens after layer 2: Plug-and-play inference
+  acceleration for large vision-language models.
+\newblock In \emph{European Conference on Computer Vision (ECCV)}, 2024.
+
+\bibitem[Katharopoulos et~al.(2020)Katharopoulos, Vyas, Pappas, and
+  Fleuret]{katharopoulos2020linear}
+A.~Katharopoulos, A.~Vyas, N.~Pappas, and F.~Fleuret.
+\newblock Transformers are {RNN}s: Fast autoregressive transformers with linear
+  attention.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2020.
+
+\bibitem[Gu et~al.(2022{\natexlab{a}})Gu, Goel, and R{\'e}]{gu2022s4}
+A.~Gu, K.~Goel, and C.~R{\'e}.
+\newblock Efficiently modeling long sequences with structured state spaces.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2022{\natexlab{a}}.
+
+\bibitem[Gu et~al.(2022{\natexlab{b}})Gu, Gupta, Goel, and R{\'e}]{gu2022s4d}
+A.~Gu, A.~Gupta, K.~Goel, and C.~R{\'e}.
+\newblock On the parameterization and initialization of diagonal state space
+  models.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2022{\natexlab{b}}.
+
+\bibitem[Dao and Gu(2024)]{dao2024mamba2}
+T.~Dao and A.~Gu.
+\newblock Transformers are {SSM}s: Generalized models and efficient algorithms
+  through structured state space duality.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2024.
+
+\bibitem[Xiao et~al.(2024)Xiao, Tian, Chen, Han, and
+  Lewis]{xiao2024streamingllm}
+G.~Xiao, Y.~Tian, B.~Chen, S.~Han, and M.~Lewis.
+\newblock Efficient streaming language models with attention sinks.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2024.
+
+\bibitem[Dao et~al.(2022)Dao, Fu, Ermon, Rudra, and
+  R{\'e}]{dao2022flashattention}
+T.~Dao, D.~Y. Fu, S.~Ermon, A.~Rudra, and C.~R{\'e}.
+\newblock {FlashAttention}: Fast and memory-efficient exact attention with
+  {IO}-awareness.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2022.
+
+\bibitem[Chen et~al.(2021)Chen, Lu, Rajeswaran, Lee, Grover, Laskin, Abbeel,
+  Srinivas, and Mordatch]{chen2021decision}
+L.~Chen, K.~Lu, A.~Rajeswaran, K.~Lee, A.~Grover, M.~Laskin, P.~Abbeel,
+  A.~Srinivas, and I.~Mordatch.
+\newblock Decision transformer: Reinforcement learning via sequence modeling.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2021.
+
+\bibitem[Lin et~al.(2024)Lin, Tang, Tang, Yang, Chen, Wang, Xiao, Dang, Gan,
+  and Han]{lin2024awq}
+J.~Lin, J.~Tang, H.~Tang, S.~Yang, W.-M. Chen, W.-C. Wang, G.~Xiao, X.~Dang,
+  C.~Gan, and S.~Han.
+\newblock {AWQ}: Activation-aware weight quantization for on-device {LLM}
+  compression and acceleration.
+\newblock In \emph{Conference on Machine Learning and Systems (MLSys)}, 2024.
+
+\bibitem[Jaegle et~al.(2021)Jaegle, Gimeno, Brock, Vinyals, Zisserman, and
+  Carreira]{jaegle2021perceiver}
+A.~Jaegle, F.~Gimeno, A.~Brock, O.~Vinyals, A.~Zisserman, and J.~Carreira.
+\newblock Perceiver: General perception with iterative attention.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2021.
+
+\bibitem[Laskey et~al.(2017)Laskey, Lee, Fox, Dragan, and
+  Goldberg]{laskey2017dart}
+M.~Laskey, J.~Lee, R.~Fox, A.~Dragan, and K.~Goldberg.
+\newblock {DART}: Noise injection for robust imitation learning.
+\newblock In \emph{Conference on Robot Learning (CoRL)}, 2017.
+
+\bibitem[Wen et~al.(2020)Wen, Lin, Darrell, Jayaraman, and Gao]{wen2020copycat}
+C.~Wen, J.~Lin, T.~Darrell, D.~Jayaraman, and Y.~Gao.
+\newblock Fighting copycat agents in behavioral cloning from observation
+  histories.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2020.
+
+\end{thebibliography}

@@ -1,0 +1,42 @@
+\documentclass{article}
+\usepackage{corl_2026}
+% \corlfinalcopy % uncomment for camera-ready
+
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{microtype}
+\hypersetup{hidelinks}
+\usepackage[capitalize,noabbrev]{cleveref}
+
+\usepackage{placeins}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.85}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+
+\input{numbers.tex}
+
+\title{Where Does the Per-Step Cost of History Go?\\Sparse Tokens and Compressed Memory for Real-Time VLA Control}
+
+\author{Anonymous Author(s)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\input{sections/abstract.tex}
+\end{abstract}
+
+\keywords{Vision-language-action models, efficient inference, state-space models, token pruning, real-time control}
+
+\input{sections/body.tex}
+
+\FloatBarrier
+\bibliography{refs}
+
+\end{document}

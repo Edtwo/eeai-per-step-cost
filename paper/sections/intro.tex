@@ -1,0 +1,22 @@
+\section{Introduction}
+\label{sec:intro}
+
+Vision-language-action (VLA) models extend large pretrained transformers to robot control~\cite{brohan2023rt2,kim2024openvla,octo2024,black2024pi0}. The policy sits \emph{inside} a feedback loop. OpenVLA runs at roughly 5--6\,Hz on a high-end GPU~\cite{kim2024openvla}, far below reactive control rates. Much recent effort targets the action decoder~\cite{zhao2023act,kim2025oft,pertsch2025fast,yue2024deer}. A second cost sits on the \emph{input} side. A transformer policy attends over every visual token of every frame in its context. With $N$ tokens per frame and a history of $T$ frames, sliding-window recomputation costs $\mathcal{O}(T^2N^2)$ attention work per step. Even with a key-value cache, cost and memory grow linearly with history. Practitioners respond by truncating context to one or two frames~\cite{kim2024openvla,octo2024}, which trades memory of the task for speed.
+
+This paper asks a narrower, systems-level question: \emph{where does the per-step cost of history go, and how much of it is needed to keep closed-loop success?} We study it with \textbf{sparse-token policies}, which compress each frame before any temporal modelling. A selector block keeps the $k\!\ll\!N$ visual tokens that an instruction-conditioned query attends to most, a small mixer pools them into one frame embedding, and history is then carried either by causal attention over frame embeddings (\textbf{ST-Attn}) or by a selective state-space recurrence~\cite{gu2024mamba} with a fixed-size state (\textbf{SST}, \cref{fig:overview}).
+
+We compare these against parameter-matched full-token transformer policy heads on the same frozen tokenizer (trained with a 10-frame window or full context; 1- and 2-frame windows are timed only), against post-training INT8/INT4 weight quantisation~\cite{dettmers2022llmint8,frantar2023gptq}, and against ablations that isolate token selection from temporal integration. We report closed-loop success on a pixel-based, language-conditioned pick-and-place suite of our own design (not LIBERO; see \cref{sec:discussion}) and on a memory-dependent variant. We measure per-step latency, with tail percentiles, and rollout memory at the trained scale and with a larger-width proxy with 256 tokens per frame. Our findings are:
+\begin{itemize}\setlength\itemsep{1pt}
+\item \emph{Compressing each frame removes the history-dependent cost; what follows is second-order.} Given per-frame pooling, ST-Attn and SST differ by a few milliseconds and pruning saves little. Both are cheaper per step than transformers truncated to 1--10 frames, but mainly because they run one full-token block per frame instead of a deep stack, whose accuracy cost our random-weight proxy cannot measure.
+\item \emph{What makes pruning work is a full-token block before it.} Ranking raw tokens with feature norm or an MLP scorer fails, but once every rule ranks the output of the shared full-token block, MLP, norm and attention ranking perform alike.
+\item \emph{Compressed history is used.} On the memory suite, truncated and no-history policies choose the goal pad at chance, whereas full-context policies choose it correctly in 80--96\% of placements; their success is limited by execution, not memory.
+\item \emph{Weight quantisation does not touch the history-dependent cost} and was slower than FP16 on this backend.
+\end{itemize}
+All data generation, training, evaluation, timing, figures and tables are produced by scripts that we will release (an anonymised copy is provided as supplementary material).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.93\linewidth]{figures/fig1_overview.pdf}
+\caption{\textbf{(a)} A full-token transformer policy re-attends over $T$ frames $\times$ $N$ tokens at every control step. \textbf{(b)} A sparse-token policy keeps $k$ instruction-relevant tokens per frame and pools them into one frame embedding; history is carried in a fixed-size selective-SSM state (SST, shown) or by causal attention over the frame embeddings (ST-Attn), so per-step work grows little or not at all with $T$.}
+\label{fig:overview}
+\end{figure}

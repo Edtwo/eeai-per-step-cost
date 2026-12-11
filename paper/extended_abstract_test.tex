@@ -1,0 +1,100 @@
+\documentclass{article}
+\usepackage{corl_2026}
+% \corlfinalcopy % uncomment for camera-ready
+
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\let\Bbbk\relax
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[capitalize,noabbrev]{cleveref}
+
+\input{numbers.tex}
+
+\title{Sparse-Token State-Space Policies:\\Constant-Latency Closed-Loop Control for Vision-Language-Action Models}
+
+\author{Anonymous Author(s)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\input{sections/abstract.tex}
+\end{abstract}
+
+\keywords{Vision-language-action models, efficient inference, state-space models, token pruning, real-time control}
+
+\section{Introduction}
+\label{sec:intro}
+
+Vision-language-action (VLA) models extend large pretrained transformers to robot control~\cite{brohan2023rt2,kim2024openvla,octo2024,black2024pi0}. The policy sits directly inside a closed-loop sensorimotor feedback loop; OpenVLA runs at roughly 5--6\,Hz on a high-end GPU~\cite{kim2024openvla}, far below reactive control rates. While recent efforts accelerate action generation via action chunking~\cite{zhao2023act} or parallel decoding~\cite{kim2025oft}, a second critical bottleneck sits on the input visual context. Attending over $T$ frames with $N$ tokens each costs $\mathcal{O}(T^2N^2)$ via sliding-window recomputation, and even with a key-value (KV) cache, latency and rollout memory scale linearly with history. Practitioners routinely truncate context to 1--2 frames~\cite{kim2024openvla}, sacrificing temporal task memory for speed.
+
+We address this bottleneck with \textbf{Sparse-Token State-Space Policies (SST)}, an embodied architecture designed so that per-step compute and memory are strictly independent of history length $T$ (\cref{fig:overview}). SST keeps the $k \ll N$ visual tokens that an instruction-conditioned query attends to most, pools them into a single frame embedding through a lightweight spatial mixer, and carries history in a selective state-space recurrence~\cite{gu2024mamba} whose fixed-size state replaces the growing KV cache. We evaluate SST on the \emph{TablePix} manipulation suite and benchmark closed-loop success alongside per-step latency across standard and deployment scales.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/fig1_overview.pdf}
+\caption{\textbf{(a)} Standard transformer VLAs re-attend over $T$ frames $\times$ $N$ tokens at every control step. \textbf{(b)} SST keeps $k$ instruction-relevant tokens per frame, pools them into one embedding, and carries history in a fixed-size selective-SSM state, achieving constant per-step latency and memory in $T$.}
+\label{fig:overview}
+\end{figure}
+
+\section{Related Work}
+\label{sec:related}
+
+\textbf{Efficient Robot Policies.} VLA accelerations predominantly target decoders: action chunking~\cite{zhao2023act,chi2023diffusion}, parallel continuous decoding~\cite{kim2025oft}, fast action tokens~\cite{pertsch2025fast}, dynamic exit~\cite{yue2024deer}, and compact backbones~\cite{wen2024tinyvla}. RoboMamba~\cite{liu2024robomamba} replaces LLM language layers with Mamba. SST differs by targeting visual context maintenance over time.
+
+\textbf{Token Reduction.} DynamicViT~\cite{rao2021dynamicvit} and EViT~\cite{liang2022evit} prune tokens inside vision transformers; FastV~\cite{chen2024fastv} drops tokens in multimodal LLMs. We apply instruction-conditioned top-$k$ selection once per frame prior to temporal sequence modelling.
+
+\textbf{Recurrent \& State-Space Models.} Structured and selective state-space models~\cite{gu2022s4,gu2024mamba,dao2024mamba2} reduce long-sequence attention overhead. We leverage diagonal selective SSMs specifically for their exact $\mathcal{O}(1)$ step-by-step recurrence during closed-loop execution.
+
+\section{Method: Sparse-Token State-Space Policies}
+\label{sec:method}
+
+\textbf{Problem Formulation.} At step $t$, the policy receives image $o_t$ and instruction $\ell$, outputting action $a_t$. A frozen visual tokenizer $\phi$ yields tokens $X_t=\phi(o_t,\ell)\in\mathbb{R}^{N\times d}$. 
+
+\textbf{Instruction-Conditioned Spatial Selector.} A query token initialized with instruction embedding $q_t=\bar\ell$ attends over all $N$ tokens in a transformer selector block. Tokens are ranked by cross-attention weights averaged over heads:
+\begin{equation}
+\alpha_{t,i}=\tfrac{1}{H}\textstyle\sum_{h}\operatorname{softmax}_i\!\big(q^{(h)}_t\!\cdot k^{(h)}_{t,i}/\sqrt{d_h}\big), \quad \mathcal{K}_t=\operatorname{TopK}_k(\alpha_t).
+\end{equation}
+Only the top-$k$ tokens and updated query pass forward. A linear keep-ratio curriculum trains attention weights stably before pruning.
+
+\textbf{Spatial Pooling \& Selective SSM.} The $k+1$ tokens pass through $L_s{-}1$ transformer blocks; the query slot yields pooled frame embedding $e_t \in \mathbb{R}^d$. Temporal history is integrated via $L_t$ selective diagonal SSM layers~\cite{gu2024mamba}:
+\begin{equation}
+h_t = \exp(\Delta_t\odot A)\odot h_{t-1} + (\Delta_t\odot u_t)B_t^\top, \quad y_t = h_t C_t + D\odot u_t,
+\end{equation}
+with input-dependent $\Delta_t, B_t, C_t$. Persistent state size is strictly fixed at $L_t d_i d_s$ numbers (0.08\,MB in FP32), completely independent of horizon $T$.
+
+\section{Experimental Evaluation}
+\label{sec:experiments}
+
+\textbf{Setup.} We evaluate on \emph{TablePix}, a 6-task pixel-based pick-and-place manipulation suite requiring spatial and colour grounding over $64{\times}64$ RGB scenes. Actions are $(\Delta x, \Delta y, \text{grip}) \in [-1, 1]^3$. Policies share a frozen 4-layer CoordConv tokenizer ($N{=}64, d{=}128$) trained on demonstrations. We benchmark closed-loop success (300 episodes) and per-step latency on an Apple M4 GPU (PyTorch MPS, batch 1, median of 40 steps).
+
+\input{tables/main.tex}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig2_pareto.pdf}
+\caption{\textbf{Efficiency Pareto frontier.} (a)~Success vs. latency across horizons $T \in \{10, 50, 100\}$. SST preserves competitive success while maintaining flat per-step latency. (b)~State memory: linear growth in KV caching vs. constant 0.08\,MB in SST.}
+\label{fig:pareto}
+\end{figure}
+
+\textbf{Manipulation Success \& Latency.} As shown in \cref{tab:main}, Transformer VLAs achieve 98.9\% (recompute) and 97.8\% (KV cache) success, but latency increases to 90.9\,ms and 14.0\,ms at $T{=}100$, with KV state memory reaching 38.10\,MB. In contrast, SST ($k{=}16$) achieves \SuccSST\% success with constant latency (${\sim}$\LatSSTHundred\,ms) and a fixed 0.08\,MB state ($>470\times$ lower memory).
+
+\textbf{Deployment Scale.} In depth-matched models at $d{=}512, N{=}256$ (\cref{tab:scale}), KV caching requires 657\,MB state and 112.2\,ms latency at $T{=}100$ (\LgHzKVHundred\,Hz control). SST executes in \LgSSTHundred\,ms (\LgHzSSTHundred\,Hz control), delivering a \LgSpeedKVHundred$\times$ speedup at a constant 56\,MB total memory.
+
+\input{tables/scale.tex}
+\input{tables/fig3_and_tab3.tex}
+
+\textbf{Ablations.} As shown in \cref{tab:ablation}, aggressive pruning to $k{=}4$ achieves 98.7\% success, confirming that background tokens are dispensable. The query-conditioned scorer decisively outperforms MLP scoring (61.3\%) and norm pruning (25.3\%), as attention actively targets manipulation entities (\cref{fig:tokens}).
+
+\section{Limitations \& Conclusion}
+\label{sec:conclusion}
+TablePix is a synthetic benchmark with near-Markovian dynamics; future work must evaluate memory-critical real-robot tasks. In summary, SST decouples control latency from history length via instruction-guided spatial pruning and selective state-space recurrence, providing predictable real-time execution for embodied foundation models.
+
+% \clearpage
+\bibliography{refs}
+
+\end{document}

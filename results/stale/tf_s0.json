@@ -1,0 +1,15 @@
+{
+ "name": "tf",
+ "seed": 0,
+ "cfg": {
+  "kind": "tf",
+  "layers": 4,
+  "d": 128,
+  "heads": 4,
+  "vocab": 11
+ },
+ "val_mse": 0.47686452281042446,
+ "params": 989955,
+ "train_time_s": 1213.863333940506,
+ "steps": 2000
+}

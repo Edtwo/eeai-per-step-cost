@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering\scriptsize\setlength{\tabcolsep}{5pt}
+\caption{Token selection on the standard suite (SST, $k{=}16$ unless noted; success \%, mean$\pm$std over 3 seeds, $^\ddagger$single seed). Left: the ranking is applied to raw tokenizer outputs, and these variants have no full-token block at all (two blocks over the $k{+}1$ kept tokens instead), so they differ in both the rule and the absence of a full-frame view. Right: the ranking is applied after the shared full-token selector block, so only the rule differs.}
+\label{tab:selection}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Ranking rule & raw tokens & after full-token block \\
+\midrule
+query attention & -- & 95.2{\scriptsize$\pm$3.5} \\
+MLP scorer & 61.3$^\ddagger$ & 96.0{\scriptsize$\pm$1.9} \\
+feature norm & 25.3$^\ddagger$ & 95.8{\scriptsize$\pm$2.2} \\
+random & 90.0{\scriptsize$\pm$2.0} & 89.1{\scriptsize$\pm$11.9} \\
+none: query token only ($k{=}0$) & -- & 85.3{\scriptsize$\pm$17.2} \\
+none: all tokens ($k{=}64$) & 97.0$^\ddagger$ & -- \\
+\bottomrule
+\end{tabular}
+\end{table}

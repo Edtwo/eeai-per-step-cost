@@ -1,0 +1,19 @@
+FAIL(143) (SUITE=mem python3 train.py --name tf_full --seed 0 --steps 2000 --ep 4 && SUITE=mem pytho
+OK (SUITE=mem python3 train.py --name sst_k16_tempattn_full --seed 1 --steps 2000  && SUITE=m
+OK (SUITE=mem python3 train.py --name tf_prune16_full --seed 0 --steps 2000 --ep 4 && SUITE=m
+OK (SUITE=std python3 train.py --name sst_k0 --seed 0 --steps 2000  && SUITE=std python3 eval
+OK (SUITE=std python3 train.py --name sst_k16_post_random --seed 0 --steps 2000  && SUITE=std
+OK (SUITE=std python3 train.py --name sst_k16_post_norm --seed 0 --steps 2000  && SUITE=std p
+OK (SUITE=std python3 train.py --name sst_k16_post_mlp --seed 0 --steps 2000  && SUITE=std py
+OK (SUITE=mem python3 train.py --name tf_full --seed 1 --steps 2000 --ep 4 && SUITE=mem pytho
+OK (SUITE=mem python3 train.py --name sst_k16_tempattn_full --seed 2 --steps 2000  && SUITE=m
+OK (SUITE=std python3 train.py --name sst_k0 --seed 1 --steps 2000  && SUITE=std python3 eval
+OK (SUITE=std python3 train.py --name sst_k16_post_random --seed 1 --steps 2000  && SUITE=std
+OK (SUITE=std python3 train.py --name sst_k16_post_norm --seed 1 --steps 2000  && SUITE=std p
+OK (SUITE=std python3 train.py --name sst_k16_post_mlp --seed 1 --steps 2000  && SUITE=std py
+OK (SUITE=std python3 train.py --name sst_k0 --seed 2 --steps 2000  && SUITE=std python3 eval
+OK (SUITE=std python3 train.py --name sst_k16_post_random --seed 2 --steps 2000  && SUITE=std
+OK (SUITE=std python3 train.py --name sst_k16_post_norm --seed 2 --steps 2000  && SUITE=std p
+OK (SUITE=std python3 train.py --name sst_k16_post_mlp --seed 2 --steps 2000  && SUITE=std py
+OK (SUITE=mem python3 train.py --name tf_full --seed 2 --steps 2000 --ep 4 && SUITE=mem pytho
+QUEUE_DONE

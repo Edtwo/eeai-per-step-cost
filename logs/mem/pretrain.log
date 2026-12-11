@@ -1,0 +1,18 @@
+pretrain step 0 loss 0.7052 val 0.6720 3s
+pretrain step 250 loss 0.6131 val 0.6140 36s
+pretrain step 500 loss 0.4377 val 0.4388 69s
+pretrain step 750 loss 0.2837 val 0.3205 102s
+pretrain step 1000 loss 0.2622 val 0.2674 134s
+pretrain step 1250 loss 0.1251 val 0.1911 166s
+pretrain step 1500 loss 0.1410 val 0.1894 202s
+pretrain step 1750 loss 0.1096 val 0.1790 237s
+pretrain step 2000 loss 0.1048 val 0.1856 270s
+pretrain step 2250 loss 0.0745 val 0.1665 303s
+pretrain step 2500 loss 0.0618 val 0.1688 335s
+pretrain step 2750 loss 0.0449 val 0.1532 368s
+pretrain step 3000 loss 0.0605 val 0.1579 400s
+pretrain step 3250 loss 0.0490 val 0.1607 432s
+pretrain step 3500 loss 0.0267 val 0.1578 464s
+pretrain step 3750 loss 0.0390 val 0.1596 497s
+pretrain step 3999 loss 0.0433 val 0.1601 530s
+single-frame closed-loop success 0.35

@@ -1,0 +1,32 @@
+\begin{figure}[t]
+\centering
+\begin{minipage}[b]{0.49\linewidth}
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Budget & Scorer & Success (\%) & MSE \\
+\midrule
+$k{=}4$ & query attn. & 98.7 & 0.038 \\
+$k{=}8$ & query attn. & 97.3 & 0.038 \\
+$k{=}16$ (default) & query attn. & 95.2{\scriptsize$\pm$3.5} & 0.039 \\
+$k{=}32$ & query attn. & 98.0 & 0.038 \\
+$k{=}64$ (none) & none (all) & 97.0 & 0.038 \\
+\midrule
+$k{=}16$ & MLP scorer & 61.3 & 0.081 \\
+$k{=}16$ & feature norm & 25.3 & 0.129 \\
+$k{=}16$ & random & 90.0{\scriptsize$\pm$2.0} & 0.099 \\
+\bottomrule
+\end{tabular}
+\makeatletter
+\def\@captype{table}
+\makeatother
+\caption{Ablations of token budget $k$ (of $N{=}64$) and scorer for the SSM policy.}
+\label{tab:ablation}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/fig3_tokens.pdf}
+\caption{\textbf{Token retention by entity.} Attention concentrates selection on target block (\RetTargetBlock) and gripper (\RetGripper), filtering background (\RetBackground).}
+\label{fig:tokens}
+\end{minipage}
+\end{figure}

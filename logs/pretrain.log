@@ -1,0 +1,20 @@
+demo success 1.0 len mean 34.31666666666667 max 57 3.9356648921966553
+clean expert success 1.0 mean t 25.905
+pretrain step 0 loss 0.7407 val 0.7240 4s
+pretrain step 250 loss 0.6289 val 0.6400 43s
+pretrain step 500 loss 0.3787 val 0.3987 83s
+pretrain step 750 loss 0.1164 val 0.1407 123s
+pretrain step 1000 loss 0.0908 val 0.1115 162s
+pretrain step 1250 loss 0.0562 val 0.0999 201s
+pretrain step 1500 loss 0.0610 val 0.1028 241s
+pretrain step 1750 loss 0.0489 val 0.0976 280s
+pretrain step 2000 loss 0.0335 val 0.0748 319s
+pretrain step 2250 loss 0.0332 val 0.0602 358s
+pretrain step 2500 loss 0.0238 val 0.0580 398s
+pretrain step 2750 loss 0.0202 val 0.0488 436s
+pretrain step 3000 loss 0.0212 val 0.0443 476s
+pretrain step 3250 loss 0.0266 val 0.0414 515s
+pretrain step 3500 loss 0.0082 val 0.0442 554s
+pretrain step 3750 loss 0.0254 val 0.0431 594s
+pretrain step 3999 loss 0.0121 val 0.0443 632s
+single-frame closed-loop success 0.98

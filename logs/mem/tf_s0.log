@@ -1,0 +1,11 @@
+tf s0 step 0 loss 0.7617 1s
+tf s0 step 250 loss 0.1983 191s
+tf s0 step 500 loss 0.1036 379s
+tf s0 step 750 loss 0.0862 550s
+tf s0 step 1000 loss 0.0725 727s
+tf s0 step 1250 loss 0.0538 899s
+tf s0 step 1500 loss 0.0529 1072s
+tf s0 step 1750 loss 0.0499 1249s
+tf s0 step 1999 loss 0.0495 1419s
+DONE tf s0 val_mse 0.1347 params 1027331 time 1427s
+EVAL tf s0 fp32 kv: success 0.343

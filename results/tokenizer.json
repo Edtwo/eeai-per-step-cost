@@ -1,0 +1,7 @@
+{
+ "val_mse_single_frame": 0.0442974716424942,
+ "steps": 4000,
+ "batch": 256,
+ "tokenizer_params": 163328,
+ "time_s": 657.301078081131
+}

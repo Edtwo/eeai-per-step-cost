@@ -1,0 +1,15 @@
+{
+ "name": "sst_k0",
+ "seed": 1,
+ "cfg": {
+  "kind": "sst",
+  "k": 0,
+  "d": 128,
+  "heads": 4,
+  "vocab": 11
+ },
+ "val_mse": 0.0702729808283063,
+ "params": 1078563,
+ "train_time_s": 561.3741190433502,
+ "steps": 2000
+}

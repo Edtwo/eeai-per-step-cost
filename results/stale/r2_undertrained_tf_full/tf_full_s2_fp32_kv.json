@@ -1,0 +1,13 @@
+{
+ "success": 0.20666666666666667,
+ "per_task": [
+  0.05,
+  0.3,
+  0.27
+ ],
+ "mean_steps": 29.870967741935484,
+ "name": "tf_full",
+ "seed": 2,
+ "precision": "fp32",
+ "mode": "kv"
+}

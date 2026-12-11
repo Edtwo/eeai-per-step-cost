@@ -1,0 +1,15 @@
+tf s2 step 0 loss 0.8552 2s
+tf s2 step 250 loss 0.0836 230s
+tf s2 step 500 loss 0.0541 457s
+tf s2 step 750 loss 0.0290 686s
+tf s2 step 1000 loss 0.0309 914s
+tf s2 step 1250 loss 0.0200 1142s
+tf s2 step 1500 loss 0.0177 1370s
+tf s2 step 1750 loss 0.0123 1598s
+tf s2 step 1999 loss 0.0126 1825s
+DONE tf s2 val_mse 0.0472 params 1027075 time 1835s
+EVAL tf s2 fp32 recompute: success 0.983
+EVAL tf s2 fp32 kv: success 0.960
+EVAL tf s2 fp16 kv: success 0.970
+EVAL tf s2 int8 kv: success 0.977
+EVAL tf s2 int4 kv: success 0.973

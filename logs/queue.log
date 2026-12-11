@@ -1,0 +1,2 @@
+OK (python3 train.py --name sst_k16 --seed 1 --steps 2000 && python3 evaluate.py --name sst_k
+OK (python3 train.py --name sst_k16 --seed 2 --steps 2000 && python3 evaluate.py --name sst_k

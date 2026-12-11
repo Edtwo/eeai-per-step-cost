@@ -1,0 +1,16 @@
+{
+ "name": "tf_full",
+ "seed": 0,
+ "cfg": {
+  "kind": "tf",
+  "layers": 4,
+  "full": true,
+  "d": 128,
+  "heads": 4,
+  "vocab": 12
+ },
+ "val_mse": 0.21832097237698206,
+ "params": 1027331,
+ "train_time_s": 2044.1374928951263,
+ "steps": 2000
+}

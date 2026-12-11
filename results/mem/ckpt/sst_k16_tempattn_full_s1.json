@@ -1,0 +1,17 @@
+{
+ "name": "sst_k16_tempattn_full",
+ "seed": 1,
+ "cfg": {
+  "kind": "sst",
+  "k": 16,
+  "temporal": "attn",
+  "full": true,
+  "d": 128,
+  "heads": 4,
+  "vocab": 12
+ },
+ "val_mse": 0.0819115299365058,
+ "params": 1027203,
+ "train_time_s": 323.8609929084778,
+ "steps": 2000
+}

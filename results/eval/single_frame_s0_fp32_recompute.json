@@ -1,0 +1,16 @@
+{
+ "success": 0.98,
+ "per_task": [
+  0.98,
+  0.98,
+  0.98,
+  0.98,
+  0.98,
+  0.98
+ ],
+ "mean_steps": 27.904761904761905,
+ "name": "single_frame",
+ "seed": 0,
+ "precision": "fp32",
+ "mode": "recompute"
+}

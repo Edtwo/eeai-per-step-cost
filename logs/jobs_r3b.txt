@@ -1,0 +1,15 @@
+(SUITE=mem python3 train.py --name tf_prune16_full --seed 0 --steps 2000 --ep 4 --accum 4 && SUITE=mem python3 evaluate.py --name tf_prune16_full --seed 0 --precision fp32 --mode kv) > ../logs/mem/tf_prune16_full_s0.log 2>&1
+(SUITE=mem python3 train.py --name tf_prune16_full --seed 1 --steps 2000 --ep 4 --accum 4 && SUITE=mem python3 evaluate.py --name tf_prune16_full --seed 1 --precision fp32 --mode kv) > ../logs/mem/tf_prune16_full_s1.log 2>&1
+(SUITE=mem python3 train.py --name tf_prune16_full --seed 2 --steps 2000 --ep 4 --accum 4 && SUITE=mem python3 evaluate.py --name tf_prune16_full --seed 2 --precision fp32 --mode kv) > ../logs/mem/tf_prune16_full_s2.log 2>&1
+(SUITE=mem python3 train.py --name sst_k16_gru --seed 0 --steps 2000  && SUITE=mem python3 evaluate.py --name sst_k16_gru --seed 0 --precision fp32 --mode recompute) > ../logs/mem/sst_k16_gru_s0.log 2>&1
+(SUITE=mem python3 train.py --name sst_meanpool --seed 0 --steps 2000  && SUITE=mem python3 evaluate.py --name sst_meanpool --seed 0 --precision fp32 --mode recompute) > ../logs/mem/sst_meanpool_s0.log 2>&1
+(SUITE=std python3 train.py --name sst_k16_gru --seed 0 --steps 2000  && SUITE=std python3 evaluate.py --name sst_k16_gru --seed 0 --precision fp32 --mode recompute) > ../logs/sst_k16_gru_s0.log 2>&1
+(SUITE=std python3 train.py --name sst_meanpool --seed 0 --steps 2000  && SUITE=std python3 evaluate.py --name sst_meanpool --seed 0 --precision fp32 --mode recompute) > ../logs/sst_meanpool_s0.log 2>&1
+(SUITE=mem python3 train.py --name sst_k16_gru --seed 1 --steps 2000  && SUITE=mem python3 evaluate.py --name sst_k16_gru --seed 1 --precision fp32 --mode recompute) > ../logs/mem/sst_k16_gru_s1.log 2>&1
+(SUITE=mem python3 train.py --name sst_meanpool --seed 1 --steps 2000  && SUITE=mem python3 evaluate.py --name sst_meanpool --seed 1 --precision fp32 --mode recompute) > ../logs/mem/sst_meanpool_s1.log 2>&1
+(SUITE=std python3 train.py --name sst_k16_gru --seed 1 --steps 2000  && SUITE=std python3 evaluate.py --name sst_k16_gru --seed 1 --precision fp32 --mode recompute) > ../logs/sst_k16_gru_s1.log 2>&1
+(SUITE=std python3 train.py --name sst_meanpool --seed 1 --steps 2000  && SUITE=std python3 evaluate.py --name sst_meanpool --seed 1 --precision fp32 --mode recompute) > ../logs/sst_meanpool_s1.log 2>&1
+(SUITE=mem python3 train.py --name sst_k16_gru --seed 2 --steps 2000  && SUITE=mem python3 evaluate.py --name sst_k16_gru --seed 2 --precision fp32 --mode recompute) > ../logs/mem/sst_k16_gru_s2.log 2>&1
+(SUITE=mem python3 train.py --name sst_meanpool --seed 2 --steps 2000  && SUITE=mem python3 evaluate.py --name sst_meanpool --seed 2 --precision fp32 --mode recompute) > ../logs/mem/sst_meanpool_s2.log 2>&1
+(SUITE=std python3 train.py --name sst_k16_gru --seed 2 --steps 2000  && SUITE=std python3 evaluate.py --name sst_k16_gru --seed 2 --precision fp32 --mode recompute) > ../logs/sst_k16_gru_s2.log 2>&1
+(SUITE=std python3 train.py --name sst_meanpool --seed 2 --steps 2000  && SUITE=std python3 evaluate.py --name sst_meanpool --seed 2 --precision fp32 --mode recompute) > ../logs/sst_meanpool_s2.log 2>&1

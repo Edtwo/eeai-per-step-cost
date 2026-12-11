@@ -1,0 +1,5 @@
+\paragraph{Limitations.}
+\textbf{(i)} TablePix and TablePix-Mem are small 2-D suites built for controlled measurement, not LIBERO~\cite{liu2023libero} or Open~X-Embodiment~\cite{oxe2024}; the memory suite tests one early cue over ${\sim}$32 steps.
+\textbf{(ii)} Main rows use 3 seeds, several ablations one; seed variation exceeds the $\pm$2--3-point binomial interval.
+\textbf{(iii)} Trained policies have ${\sim}$1\,M parameters; the proxy uses random weights, capturing cost but not accuracy.
+\textbf{(iv)} Timings use one Apple M4 GPU (MPS, batch 1, unfused kernels); other hardware changes constants, not scaling in $T$. \textbf{(v)} Heads share a frozen, instruction-conditioned tokenizer and 2{,}000 untuned steps.

@@ -1,0 +1,6 @@
+tf s0 step 0 loss 0.6897 5s
+tf s0 step 500 loss 0.4251 321s
+tf s0 step 1000 loss 0.4747 620s
+tf s0 step 1500 loss 0.4523 907s
+tf s0 step 1999 loss 0.4284 1192s
+DONE tf s0 val_mse 0.4769 params 989955 time 1214s

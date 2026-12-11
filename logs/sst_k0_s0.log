@@ -1,0 +1,11 @@
+sst_k0 s0 step 0 loss 0.8251 0s
+sst_k0 s0 step 250 loss 0.0494 89s
+sst_k0 s0 step 500 loss 0.0234 169s
+sst_k0 s0 step 750 loss 0.0206 242s
+sst_k0 s0 step 1000 loss 0.0091 312s
+sst_k0 s0 step 1250 loss 0.0145 381s
+sst_k0 s0 step 1500 loss 0.0070 449s
+sst_k0 s0 step 1750 loss 0.0089 517s
+sst_k0 s0 step 1999 loss 0.0079 584s
+DONE sst_k0 s0 val_mse 0.0375 params 1078563 time 585s
+EVAL sst_k0 s0 fp32 recompute: success 0.977

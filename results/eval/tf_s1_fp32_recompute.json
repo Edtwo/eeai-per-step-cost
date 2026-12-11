@@ -1,0 +1,16 @@
+{
+ "success": 0.9933333333333333,
+ "per_task": [
+  1.0,
+  0.96,
+  1.0,
+  1.0,
+  1.0,
+  1.0
+ ],
+ "mean_steps": 28.802013422818792,
+ "name": "tf",
+ "seed": 1,
+ "precision": "fp32",
+ "mode": "recompute"
+}

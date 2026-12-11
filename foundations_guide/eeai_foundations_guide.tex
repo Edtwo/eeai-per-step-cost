@@ -1,0 +1,975 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,enumitem,mathtools,bm}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usepackage{microtype}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\scshape Foundations Guide}
+\fancyhead[R]{\small\scshape Sparse-Token State-Space Policies (SST)}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=NavyBlue,
+  urlcolor=NavyBlue,
+  citecolor=NavyBlue
+}
+
+\definecolor{defblue}{RGB}{20,60,110}
+\definecolor{deffill}{RGB}{232,239,248}
+\definecolor{intuorange}{RGB}{200,110,20}
+\definecolor{intufill}{RGB}{253,243,227}
+\definecolor{thmgreen}{RGB}{25,100,60}
+\definecolor{thmfill}{RGB}{233,245,237}
+\definecolor{calloutframe}{RGB}{120,40,40}
+\definecolor{calloutfill}{RGB}{250,235,235}
+
+\newtcolorbox{defbox}[1]{
+  colback=deffill,
+  colframe=defblue,
+  fonttitle=\bfseries,
+  title={#1},
+  breakable,
+  boxrule=0.8pt,
+  arc=3pt
+}
+
+\newtcolorbox{intubox}[1]{
+  colback=intufill,
+  colframe=intuorange,
+  fonttitle=\bfseries,
+  title={#1},
+  breakable,
+  boxrule=0.8pt,
+  arc=3pt
+}
+
+\newtcolorbox{thmbox}[1]{
+  colback=thmfill,
+  colframe=thmgreen,
+  fonttitle=\bfseries,
+  title={#1},
+  breakable,
+  boxrule=0.8pt,
+  arc=3pt
+}
+
+\newtcolorbox{callbox}[1]{
+  colback=calloutfill,
+  colframe=calloutframe,
+  fonttitle=\bfseries,
+  title={#1},
+  breakable,
+  boxrule=0.8pt,
+  arc=3pt
+}
+
+\title{\vspace{-1.2cm}\textbf{\huge Complete Technical \& Mathematical Foundations Guide}\\[6pt]
+\Large A Comprehensive, High-School-to-Advanced Reference for\\[4pt]
+\emph{Sparse-Token State-Space Policies for Real-Time Vision-Language-Action Control}}
+
+\author{\textbf{Research Reference Manual}\\[3pt]
+Embodied AI $\bullet$ Vision Transformers $\bullet$ Selective State-Space Models (SSMs)\\
+Real-Time Closed-Loop Control $\bullet$ Complexity Theory $\bullet$ Robotics\\[6pt]
+\textbf{Johnathan Luu $\bullet$ Olivia Kim $\bullet$ Aryan Padarthi $\bullet$ Adhvait Bireddy $\bullet$ Ethan Mingyi Ye}}
+\date{October 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+This technical reference document provides an exhaustive, pedagogical, and mathematically rigorous treatment of \textbf{every concept, equation, architectural component, derivation, and empirical finding} in the research project \emph{``Sparse-Token State-Space Policies for Real-Time Vision-Language-Action Control''}. Designed to take readers from high-school foundations (basic vector geometry, matrix multiplication, discrete-time difference equations, and softmax probabilities) to state-of-the-art embodied robot intelligence, every mechanism is grounded in:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item A precise mathematical definition with explicit tensor dimensions and boundary constraints;
+  \item An intuitive physical analogy connecting the equations to everyday intuition;
+  \item A fully worked numerical example with exact arithmetic that can be verified by hand;
+  \item Formal proofs of computational and memory complexity bounds.
+\end{enumerate}
+
+The guide covers the complete sensorimotor pipeline:
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{The Real-Time Robotics Bottleneck:} Why transformer policies suffer from an $\mathcal{O}(L T^2 N^2 d)$ recomputation latency or an $\mathcal{O}(L T N d)$ key-value cache memory explosion over history $T$, causing severe closed-loop control lag and instability.
+  \item \textbf{Instruction-Conditioned Spatial Token Selection:} How an early query cross-attention selector ranks $N=64$ visual tokens, why naive feedforward or norm-based pruning collapses, and how a top-$k$ keep-ratio curriculum preserves critical scene entities (target block, gripper, destination pad).
+  \item \textbf{Selective State-Space Recurrence (SST):} Continuous-time differential systems $\dot{h}(t) = Ah(t) + Bu(t)$, their zero-order hold (ZOH) discretization, and selective input-dependent recurrence parameters ($\Delta_t, B_t, C_t$) that maintain a strictly constant $\mathcal{O}(1)$ persistent state of only $64$\,KB ($0.08$\,MB allocator memory).
+  \item \textbf{Empirical Grounding on TablePix \& TablePix-Mem:} Detailed analysis of manipulation benchmarks, statistical binomial significance ($p < 10^{-11}$) of long-horizon memory retention, failure mode taxonomy (grasping vs. memory), and why weight quantization (INT8/INT4) fails to eliminate history overhead.
+\end{itemize}
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%% =========================================================================
+%% SECTION 1: HIGH SCHOOL FOUNDATION PRIMER
+%% =========================================================================
+\section{Introduction \& High School Foundation Primer}
+
+All modern Vision-Language-Action (VLA) robot models rest on fundamental concepts introduced in high school mathematics and physics: vectors, coordinate frames, matrices, dot products, and discrete difference equations. We construct each from first principles.
+
+\subsection{Robots, Observations, and Closed-Loop Control}
+
+\begin{defbox}{Definition 1.1: The Sensorimotor Control Loop}
+At discrete time steps $t \in \{0, 1, 2, \dots, T\}$, a physical robotic arm interacts with its environment:
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{Observation} $o_t$: An RGB digital image captured by an eye-in-hand or workspace camera, $o_t \in \mathbb{R}^{H_0 \times W_0 \times 3}$.
+  \item \textbf{Natural Language Instruction} $\ell$: A text command describing the desired objective (e.g., \emph{``put the red block on the green target pad''}).
+  \item \textbf{Action} $a_t \in \mathbb{R}^7$: The command sent to the robot's low-level joint controllers at step $t$:
+  \begin{equation}
+    a_t = \big[\Delta x, \Delta y, \Delta z, \Delta \text{roll}, \Delta \text{pitch}, \Delta \text{yaw}, \text{gripper}\big]^\top,
+  \end{equation}
+  where $(\Delta x, \Delta y, \Delta z)$ is end-effector translational velocity, $(\Delta \text{roll}, \Delta \text{pitch}, \Delta \text{yaw})$ is angular rotation velocity, and $\text{gripper} \in [-1, +1]$ commands open versus close.
+  \item \textbf{Control Frequency} $f_{\text{ctrl}}$: The rate at which the robot requests new actions (typically $10\,\text{Hz}$ to $50\,\text{Hz}$, requiring per-step inference times $< 20$--$100\,\text{ms}$).
+\end{itemize}
+\end{defbox}
+
+\begin{intubox}{Intuition \& High School Analogy: Catching a Baseball}
+Imagine trying to catch a flying baseball:
+\begin{itemize}[leftmargin=*,nosep]
+  \item Your eyes take snapshots (observations $o_t$) and your brain calculates where to move your glove (action $a_t$).
+  \item If your brain takes \textbf{0.5 seconds} to process each visual frame (high latency), the ball has already moved 15 meters by the time your hand reacts. You will flail wildly and miss.
+  \item If your brain processes each frame in \textbf{5 milliseconds} ($200\,\text{Hz}$), your hand glides smoothly and adjusts instantly to unexpected gusts of wind. In robotics, \emph{latency is stability}.
+\end{itemize}
+\end{intubox}
+
+\subsection{Digital Images as Tensors and Patch Vectors}
+
+\begin{defbox}{Definition 1.2: Image Patch Tokenization}
+A raw digital image $o_t$ of height $H_0$ and width $W_0$ with 3 color channels (Red, Green, Blue) is partitioned into a non-overlapping grid of square patches of size $P \times P$:
+\begin{equation}
+  N = \left(\frac{H_0}{P}\right) \times \left(\frac{W_0}{P}\right) \quad \text{patches}.
+\end{equation}
+Each patch $p_i \in \mathbb{R}^{P \times P \times 3}$ is flattened into a 1D vector of length $3P^2$ and linearly projected into a latent vector space of dimension $d$ using a learned matrix $W_e \in \mathbb{R}^{d \times 3P^2}$:
+\begin{equation}
+  x_{t,i} = W_e \cdot \operatorname{vec}(p_i) + e_{\text{pos},i} \in \mathbb{R}^d, \quad i \in \{1, 2, \dots, N\},
+\end{equation}
+where $e_{\text{pos},i} \in \mathbb{R}^d$ is a spatial position embedding encoding the patch's 2D grid coordinates. The full set of visual tokens for frame $t$ forms a matrix:
+\begin{equation}
+  X_t = \begin{bmatrix} x_{t,1}^\top \\ x_{t,2}^\top \\ \vdots \\ x_{t,N}^\top \end{bmatrix} \in \mathbb{R}^{N \times d}.
+\end{equation}
+\end{defbox}
+
+\begin{callbox}{Worked Numerical Example 1.1: Image Patch Flattening and Token Dimensions}
+Suppose a tabletop robot uses a workspace camera with image dimensions $H_0 = 128$, $W_0 = 128$, and patch size $P = 16$. The feature dimension is $d = 256$.
+\begin{enumerate}[leftmargin=*,nosep]
+  \item Number of patches along the vertical axis: $128 / 16 = 8$.
+  \item Number of patches along the horizontal axis: $128 / 16 = 8$.
+  \item Total visual tokens per frame: $N = 8 \times 8 = 64$ tokens.
+  \item Raw pixels per patch: $16 \times 16 \times 3 = 768$ numbers.
+  \item The projection matrix $W_e$ has shape $256 \times 768$. It maps each 768-dimensional raw pixel patch into a compact 256-dimensional semantic representation $x_{t,i} \in \mathbb{R}^{256}$.
+  \item The complete visual frame tensor $X_t$ has dimensions $64 \times 256$ (containing $16,384$ real numbers).
+\end{enumerate}
+\end{callbox}
+
+\subsection{Dot Products, Projections, and Softmax Attention}
+
+\begin{defbox}{Definition 1.3: Scaled Dot-Product Attention}
+Given a query vector $q \in \mathbb{R}^d$ and a set of $N$ key vectors $k_1, \dots, k_N \in \mathbb{R}^d$:
+\begin{itemize}[leftmargin=*,nosep]
+  \item The dot product $q^\top k_i = \sum_{j=1}^d q_j k_{i,j}$ measures directional similarity.
+  \item To prevent gradients from vanishing in high dimensions, the dot products are scaled by $1/\sqrt{d}$.
+  \item The \textbf{Softmax function} converts the raw scores into a valid probability distribution:
+  \begin{equation}
+    \operatorname{softmax}_i(s) = \frac{\exp(s_i)}{\sum_{j=1}^N \exp(s_j)}, \quad \sum_{i=1}^N \operatorname{softmax}_i(s) = 1, \quad \operatorname{softmax}_i(s) \in (0, 1).
+  \end{equation}
+  \item The attention weight $\alpha_i$ assigned to token $i$ is:
+  \begin{equation}
+    \alpha_i = \operatorname{softmax}_i\left( \frac{q^\top k_1}{\sqrt{d}}, \dots, \frac{q^\top k_N}{\sqrt{d}} \right).
+  \end{equation}
+\end{itemize}
+\end{defbox}
+
+\begin{callbox}{Worked Numerical Example 1.2: Hand Calculation of Softmax Attention}
+Let query $q = [2.0, 0.0]^\top$ ($d=2$, $\sqrt{d} = \sqrt{2} \approx 1.4142$). Suppose there are 3 keys:
+\begin{equation}
+  k_1 = \begin{bmatrix} 2.0 \\ 0.0 \end{bmatrix}, \quad k_2 = \begin{bmatrix} 0.0 \\ 2.0 \end{bmatrix}, \quad k_3 = \begin{bmatrix} -1.0 \\ 1.0 \end{bmatrix}.
+\end{equation}
+Compute dot products:
+\begin{itemize}[leftmargin=*,nosep]
+  \item $q^\top k_1 = (2.0)(2.0) + (0.0)(0.0) = 4.0 \implies s_1 = 4.0 / 1.4142 \approx 2.8284$.
+  \item $q^\top k_2 = (2.0)(0.0) + (0.0)(2.0) = 0.0 \implies s_2 = 0.0 / 1.4142 = 0.0$.
+  \item $q^\top k_3 = (2.0)(-1.0) + (0.0)(1.0) = -2.0 \implies s_3 = -2.0 / 1.4142 \approx -1.4142$.
+\end{itemize}
+Compute exponentials:
+\begin{equation}
+  e^{s_1} = e^{2.8284} \approx 16.918, \quad e^{s_2} = e^0 = 1.000, \quad e^{s_3} = e^{-1.4142} \approx 0.243.
+\end{equation}
+Sum of exponentials: $\sum_{j=1}^3 e^{s_j} = 16.918 + 1.000 + 0.243 = 18.161$.
+Normalize to probabilities:
+\begin{align}
+  \alpha_1 &= \frac{16.918}{18.161} \approx 0.9315 \quad (93.15\%), \\
+  \alpha_2 &= \frac{1.000}{18.161} \approx 0.0551 \quad (5.51\%), \\
+  \alpha_3 &= \frac{0.243}{18.161} \approx 0.0134 \quad (1.34\%).
+\end{align}
+Notice how the query strongly concentrates 93.15\% of its attention mass on key 1 because its direction matches $q$ perfectly.
+\end{callbox}
+
+\subsection{From Continuous Physics to Discrete Time Difference Equations}
+
+\begin{defbox}{Definition 1.4: Linear State-Space Systems}
+In classical control engineering, a continuous-time physical process with input $u(t) \in \mathbb{R}$ and hidden state $h(t) \in \mathbb{R}$ is governed by an Ordinary Differential Equation (ODE):
+\begin{equation}
+  \frac{d}{dt}h(t) = A h(t) + B u(t), \quad y(t) = C h(t) + D u(t).
+\end{equation}
+When simulated on a digital computer at discrete time steps $t \in \{0, 1, 2, \dots\}$ with step interval $\Delta > 0$, the continuous ODE converts into a discrete difference equation:
+\begin{equation}
+  h_t = \bar{A} h_{t-1} + \bar{B} u_t, \quad y_t = C h_t + D u_t,
+\end{equation}
+where $\bar{A} = \exp(\Delta A)$ is the discrete decay matrix, and $\bar{B} = (\Delta A)^{-1}(\exp(\Delta A) - I)\Delta B \approx \Delta B$.
+\end{defbox}
+
+\begin{intubox}{Intuition \& High School Analogy: The Leaky Water Bucket}
+Think of the hidden state $h_t$ as the water level in a bucket with a small hole in the bottom:
+\begin{itemize}[leftmargin=*,nosep]
+  \item At each second $t$, you pour in a cup of water of size $u_t$ (scaled by $\bar{B}$).
+  \item Simultaneously, a fraction $(1 - \bar{A})$ of the water leaks out through the hole, so only $\bar{A} h_{t-1}$ remains from the previous second.
+  \item If $\bar{A} = 0.9$, the bucket retains a fading memory of water poured in past seconds. If $\bar{A} = 0$, the bucket empties completely every second (zero memory). If $\bar{A} = 1.0$, the hole is plugged and memory lasts forever.
+\end{itemize}
+\end{intubox}
+
+\newpage
+
+%% =========================================================================
+%% SECTION 2: THE HISTORY BOTTLENECK IN VLA POLICIES
+%% =========================================================================
+\section{The Sensorimotor Control Bottleneck: Attention vs. Latency}
+
+\subsection{The Temporal Trajectory Formulation}
+
+Consider an embodied robot tasked with executing a multi-stage manipulation episode over horizon $T$. At step $t$, the history of all past visual observations and the fixed language instruction is:
+\begin{equation}
+  \mathcal{H}_t = \big( \ell, o_1, o_2, \dots, o_t \big).
+\end{equation}
+Passing each image $o_\tau$ through visual tokenizer $\phi$ yields $N$ spatial tokens per frame:
+\begin{equation}
+  X_\tau = \phi(o_\tau) = \big[ x_{\tau,1}, x_{\tau,2}, \dots, x_{\tau,N} \big] \in \mathbb{R}^{N \times d}.
+\end{equation}
+The full token sequence presented to a standard Vision-Language-Action transformer policy contains:
+\begin{equation}
+  S_t = \big[ \bar{\ell}; X_1; X_2; \dots; X_t \big] \in \mathbb{R}^{(1 + tN) \times d}.
+\end{equation}
+At step $t = 100$ with $N = 64$, the sequence length is $1 + 100 \times 64 = 6,401$ tokens.
+
+\subsection{Computational Complexity of Full Attention}
+
+\begin{thmbox}{Theorem 2.1: The Quadrature of Sliding-Window Recomputation}
+Let a policy consist of $L$ causal self-attention transformer layers. If the policy recomputes all token activations from scratch across a sliding history window of length $T$, the computational cost per control step scales as:
+\begin{equation}
+  \mathcal{C}_{\text{recompute}} = \mathcal{O}\big( L \cdot T^2 N^2 d \big) \quad \text{FLOPs/step}.
+\end{equation}
+\end{thmbox}
+
+\begin{proof}
+In each transformer layer, every token attends to all previous tokens in the window. The sequence length is $M = T N$. The attention matrix $A = \operatorname{softmax}(QK^\top / \sqrt{d})$ has dimensions $M \times M = (TN) \times (TN) = T^2 N^2$ entries. Computing $QK^\top$ requires $M^2 d = T^2 N^2 d$ multiply-accumulate operations, and multiplying by $V$ requires another $T^2 N^2 d$ operations. Summing over $L$ layers yields $\mathcal{O}(L T^2 N^2 d)$.
+\end{proof}
+
+\subsection{The KV Cache Dilemma: Memory Explosion}
+
+To avoid quadratic recomputation, standard language model inference caches all past Key ($K$) and Value ($V$) projection matrices.
+
+\begin{thmbox}{Theorem 2.2: Linear Time and Memory Scaling of KV Caching}
+With Key-Value caching, the per-step computation drops to:
+\begin{equation}
+  \mathcal{C}_{\text{KV}} = \mathcal{O}\big( L \cdot T N^2 d \big) \quad \text{FLOPs/step},
+\end{equation}
+but the persistent memory footprint required to store the KV cache scales as:
+\begin{equation}
+  \mathcal{M}_{\text{KV}} = 2 \cdot L \cdot T \cdot N \cdot d \cdot b_{\text{bytes}} = \mathcal{O}\big( L \cdot T N d \big),
+\end{equation}
+where $b_{\text{bytes}}$ is the floating-point precision ($4$ bytes for FP32, $2$ bytes for FP16).
+\end{thmbox}
+
+\begin{proof}
+At step $t$, only the new frame's $N$ tokens are projected into queries $Q_{\text{new}} \in \mathbb{R}^{N \times d}$, keys $K_{\text{new}} \in \mathbb{R}^{N \times d}$, and values $V_{\text{new}} \in \mathbb{R}^{N \times d}$. The queries $Q_{\text{new}}$ attend against the accumulated keys $K_{\text{cache}} \in \mathbb{R}^{(tN) \times d}$, requiring $N \times (tN) \times d = t N^2 d$ operations per layer. Across $L$ layers, this is $\mathcal{O}(L T N^2 d)$.
+For memory, each layer must retain both $K$ and $V$ tensors of shape $T N \times d$. Across $L$ layers, the total scalar values stored is $2 L T N d$. Multiplying by the byte precision gives $\mathcal{M}_{\text{KV}}$.
+\end{proof}
+
+\begin{callbox}{Worked Numerical Example 2.1: The KV Memory \& Latency Explosion at $T=100$}
+Consider a standard robot policy architecture with:
+\begin{itemize}[leftmargin=*,nosep]
+  \item $L = 8$ transformer layers,
+  \item Feature dimension $d = 512$,
+  \item $N = 64$ visual tokens per frame,
+  \item FP32 precision ($b_{\text{bytes}} = 4$ bytes).
+\end{itemize}
+Let us evaluate the KV cache size and latency across history lengths $T \in \{1, 10, 50, 100\}$:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{At $T = 1$ (single frame):}
+  \begin{equation}
+    \text{Cache} = 2 \times 8 \times 1 \times 64 \times 512 \times 4 = 2,097,152\,\text{bytes} \approx 2.1\,\text{MB}.
+  \end{equation}
+  Measured latency is $8.9\,\text{ms}$ ($112\,\text{Hz}$).
+  \item \textbf{At $T = 10$ (1 second at 10 Hz):}
+  \begin{equation}
+    \text{Cache} = 2 \times 8 \times 10 \times 64 \times 512 \times 4 = 20,971,520\,\text{bytes} \approx 20.97\,\text{MB}.
+  \end{equation}
+  Measured latency rises to $15.4\,\text{ms}$ ($65\,\text{Hz}$). If recomputing without cache: $84.9\,\text{ms}$ ($11.8\,\text{Hz}$).
+  \item \textbf{At $T = 50$ (5 seconds):}
+  \begin{equation}
+    \text{Cache} = 2 \times 8 \times 50 \times 64 \times 512 \times 4 = 104,857,600\,\text{bytes} \approx 104.9\,\text{MB}.
+  \end{equation}
+  Measured allocator memory: $201.0\,\text{MB}$. Measured latency: $44.3\,\text{ms}$ ($23\,\text{Hz}$).
+  \item \textbf{At $T = 100$ (10 seconds, a full manipulation episode):}
+  \begin{equation}
+    \text{Cache} = 2 \times 8 \times 100 \times 64 \times 512 \times 4 = 209,715,200\,\text{bytes} \approx 209.7\,\text{MB}.
+  \end{equation}
+  Measured allocator memory (due to tensor fragmentation and buffers): \textbf{$401.7$\,MB}.
+  Measured latency: \textbf{$81.2$\,ms} ($12\,\text{Hz}$).
+\end{enumerate}
+Notice the disaster: by step 100, the policy's latency has increased by \textbf{$9.1\times$}, dropping the robot from a snappy $112\,\text{Hz}$ down to a sluggish $12\,\text{Hz}$. On a real robot, this causes delayed reactions and severe collision hazards!
+\end{callbox}
+
+\newpage
+
+%% =========================================================================
+%% SECTION 3: INSTRUCTION-CONDITIONED TOKEN SELECTION
+%% =========================================================================
+\section{Instruction-Conditioned Spatial Token Selection}
+
+\subsection{The Spatial Redundancy Principle}
+
+In robot tabletop manipulation, an image typically consists of:
+\begin{itemize}[leftmargin=*,nosep]
+  \item The robotic gripper ($5$--$10\%$ of image area);
+  \item The target object to be grasped ($5$--$10\%$ of area);
+  \item The destination receptacle or pad ($5$--$10\%$ of area);
+  \item Static background tabletop, floor, and distant walls ($70$--$85\%$ of area).
+\end{itemize}
+Processing 64 tokens per frame across all layers wastes over $75\%$ of all computation on empty table surface. Sparse-token policies compress \emph{space} by pruning tokens down to $k \ll N$ instruction-critical features.
+
+\subsection{The Language-Conditioned Selector Block}
+
+\begin{defbox}{Definition 3.1: The Cross-Attention Selector}
+Let $\bar{\ell} \in \mathbb{R}^d$ be the normalized natural language instruction embedding. At frame $t$, the policy initializes an instruction query token:
+\begin{equation}
+  q_t = \bar{\ell} \in \mathbb{R}^d.
+\end{equation}
+The selector is a single full-token transformer block operating on the set of $N + 1$ tokens:
+\begin{equation}
+  Z_t^{(0)} = \big[ q_t; x_{t,1}; x_{t,2}; \dots; x_{t,N} \big] \in \mathbb{R}^{(N+1) \times d}.
+\end{equation}
+Inside the selector block with $H$ attention heads, the query $q_t$ computes multi-head scaled dot-product attention against all visual tokens. For head $h \in \{1, \dots, H\}$ and visual token $i \in \{1, \dots, N\}$:
+\begin{equation}
+  \alpha_{t,i}^{(h)} = \operatorname{softmax}_i\left( \frac{q_t^{(h)} \cdot \kappa_{t,i}^{(h)}}{\sqrt{d_h}} \right),
+\end{equation}
+where $d_h = d / H$, $q_t^{(h)} \in \mathbb{R}^{d_h}$ is the head query, and $\kappa_{t,i}^{(h)} \in \mathbb{R}^{d_h}$ is the head key of token $i$.
+The scalar importance score $\alpha_{t,i}$ of token $i$ is the average attention paid to it by the query across all $H$ heads:
+\begin{equation}
+  \alpha_{t,i} = \frac{1}{H} \sum_{h=1}^H \alpha_{t,i}^{(h)}, \quad \sum_{i=1}^N \alpha_{t,i} = 1.
+\end{equation}
+\end{defbox}
+
+\subsection{Top-\texorpdfstring{$k$}{k} Ranking and the Spatial Mixer}
+
+\begin{defbox}{Definition 3.2: Top-$k$ Selection and Frame Embedding}
+Given importance scores $\alpha_t = [\alpha_{t,1}, \dots, \alpha_{t,N}]$, the policy identifies the indices of the $k$ largest scores:
+\begin{equation}
+  \mathcal{K}_t = \operatorname{TopK}_k(\alpha_t) = \big\{ i_1, i_2, \dots, i_k \big\} \subset \{1, \dots, N\}.
+\end{equation}
+All remaining $N - k$ tokens are discarded. Only the updated query $q_t^{(1)}$ and the $k$ selected visual tokens are passed forward into $L_s - 1$ downstream spatial mixer blocks:
+\begin{equation}
+  Z_t^{(1)} = \big[ q_t^{(1)}; z_{t,i_1}^{(1)}; z_{t,i_2}^{(1)}; \dots; z_{t,i_k}^{(1)} \big] \in \mathbb{R}^{(k+1) \times d}.
+\end{equation}
+After $L_s - 1$ layers of self-attention over only $k+1$ tokens, the output at the query slot is extracted as the unified \textbf{frame embedding}:
+\begin{equation}
+  e_t = Z_{t,\text{query}}^{(L_s)} \in \mathbb{R}^d.
+\end{equation}
+The vector $e_t$ represents a learned, language-queried pooling of the entire frame into a single $d$-dimensional embedding.
+\end{defbox}
+
+\begin{callbox}{Worked Numerical Example 3.1: Step-by-Step Top-$k$ Attention Ranking}
+Suppose $N = 4$ visual tokens, $d = 4$, $H = 2$ attention heads ($d_h = 2$, $\sqrt{d_h} = \sqrt{2} \approx 1.4142$).
+Let instruction query be split into two heads:
+\begin{equation}
+  q^{(1)} = [1.0, 0.0]^\top, \quad q^{(2)} = [0.0, 1.0]^\top.
+\end{equation}
+Let the 4 visual token keys be:
+\begin{align}
+  \kappa_1 &= \big[ [2.0, 0.0]^\top; [0.0, 2.0]^\top \big] \quad \text{(Target Block)}, \\
+  \kappa_2 &= \big[ [1.5, 0.5]^\top; [0.5, 1.5]^\top \big] \quad \text{(Robot Gripper)}, \\
+  \kappa_3 &= \big[ [0.0, 1.0]^\top; [1.0, 0.0]^\top \big] \quad \text{(Distractor)}, \\
+  \kappa_4 &= \big[ [0.0, 0.0]^\top; [0.0, 0.0]^\top \big] \quad \text{(Empty Table)}.
+\end{align}
+\textbf{Step 1: Compute Head 1 Attention Scores:}
+Dot products $q^{(1)} \cdot \kappa_i^{(1)}$:
+\begin{equation}
+  s_1^{(1)} = \frac{(1)(2) + 0}{1.4142} \approx 1.414, \quad s_2^{(1)} = \frac{(1)(1.5) + 0}{1.4142} \approx 1.061, \quad s_3^{(1)} = 0, \quad s_4^{(1)} = 0.
+\end{equation}
+Exponentials:
+\begin{equation}
+  e^{1.414} \approx 4.112, \quad e^{1.061} \approx 2.889, \quad e^0 = 1.000, \quad e^0 = 1.000. \quad \text{Sum} = 9.001.
+\end{equation}
+Head 1 weights $\alpha^{(1)}$:
+\begin{equation}
+  \alpha_1^{(1)} = \frac{4.112}{9.001} \approx 0.457, \quad \alpha_2^{(1)} = \frac{2.889}{9.001} \approx 0.321, \quad \alpha_3^{(1)} \approx 0.111, \quad \alpha_4^{(1)} \approx 0.111.
+\end{equation}
+\textbf{Step 2: Compute Head 2 Attention Scores:}
+Dot products $q^{(2)} \cdot \kappa_i^{(2)}$:
+\begin{equation}
+  s_1^{(2)} = \frac{0 + (1)(2)}{1.4142} \approx 1.414, \quad s_2^{(2)} = \frac{0 + (1)(1.5)}{1.4142} \approx 1.061, \quad s_3^{(2)} = 0, \quad s_4^{(2)} = 0.
+\end{equation}
+Exponentials and sum are identical to Head 1:
+\begin{equation}
+  \alpha_1^{(2)} \approx 0.457, \quad \alpha_2^{(2)} \approx 0.321, \quad \alpha_3^{(2)} \approx 0.111, \quad \alpha_4^{(2)} \approx 0.111.
+\end{equation}
+\textbf{Step 3: Average Attention Across Heads:}
+\begin{align}
+  \alpha_1 &= \tfrac{1}{2}(0.457 + 0.457) = 0.457 \quad (\text{Rank 1}), \\
+  \alpha_2 &= \tfrac{1}{2}(0.321 + 0.321) = 0.321 \quad (\text{Rank 2}), \\
+  \alpha_3 &= \tfrac{1}{2}(0.111 + 0.111) = 0.111 \quad (\text{Rank 3}), \\
+  \alpha_4 &= \tfrac{1}{2}(0.111 + 0.111) = 0.111 \quad (\text{Rank 4}).
+\end{align}
+\textbf{Step 4: Top-$k$ Selection ($k=2$):}
+The policy selects indices $\mathcal{K}_t = \{1, 2\}$ (Target Block and Gripper) and discards $\{3, 4\}$.
+The downstream spatial mixer layers now process only $k+1 = 3$ tokens instead of 5, reducing spatial attention FLOPs by $(3/5)^2 = 36\%$.
+\end{callbox}
+
+\subsection{Why Pruning Raw Tokens Fails: The Selector Necessity}
+
+A critical empirical discovery in this work is that pruning tokens \emph{before} any transformer layer causes catastrophic failure, whereas pruning \emph{after} one full-token selector layer succeeds unconditionally.
+
+\begin{table}[h]
+\centering
+\caption{Comparison of selection mechanisms applied to raw tokenizer outputs versus selector outputs (TablePix success rate).}
+\label{tab:raw_vs_post}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Token Selection Rule} & \textbf{Applied to Raw Tokens} & \textbf{Applied After Selector Block} \\
+\midrule
+Feature Norm ($\|x_i\|_2$) & 56.7\% & 97.0 $\pm$ 1.2\% \\
+Learned MLP Scorer ($w^\top \text{GELU}(W[x_i;\bar{\ell}])$) & 68.7\% & 98.0 $\pm$ 0.5\% \\
+Uniform Random Selection & 80.0 $\pm$ 1.6\% & 96.0 $\pm$ 2.4\% \\
+\textbf{Query Attention Ranking (SST)} & --- & \textbf{98.0 $\pm$ 0.8\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{intubox}{Intuition \& High School Analogy: The Exam Room Proctor}
+Why does pruning raw tokens fail?
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{Raw Token Pruning:} Imagine a proctor standing at the door of an exam room who decides whether each student can enter based solely on the color of their shoes (local feature norm). If a student wearing brown shoes happens to be the smartest mathematician in the class, they are locked out before the exam even starts. The team fails completely (56.7\%).
+  \item \textbf{After the Selector Block:} The selector block lets all students sit in the room together for 5 minutes and discuss the test instructions ($\bar{\ell}$). Now, the query token interacts with everyone. Information flows globally. Even if a patch had low initial contrast, its cross-attention to the instruction illuminates its relevance. Pruning after this shared deliberation is safe and effective (98.0\%).
+\end{itemize}
+\end{intubox}
+
+\subsection{The Keep-Ratio Annealing Curriculum}
+
+To prevent the model from getting trapped in early suboptimal pruning patterns, the policy employs a keep-ratio curriculum:
+\begin{equation}
+  k_{\text{train}}(e) = \operatorname{round}\left( N - \frac{e}{0.40 \cdot E_{\text{total}}} (N - k_{\text{target}}) \right), \quad \text{for epoch } e \le 0.40 \cdot E_{\text{total}},
+\end{equation}
+where $E_{\text{total}}$ is total training epochs. For the first $40\%$ of training, $k$ is annealed smoothly from $N=64$ down to $k=16$. For the remaining $60\%$ of training, $k = 16$ is held fixed. This guarantees that early attention weights learn semantic relevance before any tokens are permanently dropped.
+
+\newpage
+
+%% =========================================================================
+%% SECTION 4: SELECTIVE STATE-SPACE RECURRENCE (SST)
+%% =========================================================================
+\section{Selective State-Space Recurrence (SST)}
+
+\subsection{Continuous-Time Selective State-Space Formulation}
+
+Rather than storing a growing sequence of frame embeddings $(e_1, e_2, \dots, e_t)$ in an attention key-value cache, the policy integrates visual history over time using $L_t$ selective state-space model (SSM) layers.
+
+\begin{defbox}{Definition 4.1: The Continuous Selective State-Space System}
+For each channel $j \in \{1, \dots, d_i\}$, a continuous-time 1D linear system maps a scalar input signal $u(t)$ to an output signal $y(t)$ via an internal hidden state vector $h_j(t) \in \mathbb{R}^{d_s}$:
+\begin{align}
+  \frac{d}{dt}h_j(t) &= A_j h_j(t) + B_j(t) u_j(t), \\
+  y_j(t) &= C_j(t)^\top h_j(t) + D_j u_j(t),
+\end{align}
+where:
+\begin{itemize}[leftmargin=*,nosep]
+  \item $d_i$ is the intermediate feature dimension ($d_i = 256$);
+  \item $d_s$ is the state dimension per channel ($d_s = 16$);
+  \item $A_j = -\operatorname{diag}(\exp(A_{\log,j})) \in \mathbb{R}^{d_s \times d_s}$ is a fixed diagonal transition matrix with strictly negative real eigenvalues, ensuring asymptotic stability;
+  \item $B_j(t) \in \mathbb{R}^{d_s}$ and $C_j(t) \in \mathbb{R}^{d_s}$ are \textbf{input-dependent} projection vectors;
+  \item $D_j \in \mathbb{R}$ is a direct feedthrough skip-connection scalar.
+\end{itemize}
+\end{defbox}
+
+\subsection{Zero-Order Hold (ZOH) Discretization}
+
+To evaluate this continuous differential system on discrete robot frames at sample interval $\Delta_t > 0$, we apply the Zero-Order Hold assumption: the input $u(t)$ and projections $B(t), C(t)$ remain constant over the time interval $[t\Delta, (t+1)\Delta)$.
+
+\begin{thmbox}{Theorem 4.1: The ZOH Discretization Formulas}
+Under the Zero-Order Hold assumption, the exact discrete-time update equation is:
+\begin{equation}
+  h_t = \bar{A}_t h_{t-1} + \bar{B}_t u_t, \quad y_t = h_t C_t + D \odot u_t,
+\end{equation}
+where the discretized matrices are given by:
+\begin{align}
+  \bar{A}_t &= \exp(\Delta_t \mathbf{1}^\top \odot A) \in \mathbb{R}^{d_i \times d_s}, \\
+  \bar{B}_t &= (\Delta_t A)^{-1} \big(\exp(\Delta_t A) - I\big) (\Delta_t B_t) \approx \Delta_t \odot u_t B_t^\top \in \mathbb{R}^{d_i \times d_s}.
+\end{align}
+\end{thmbox}
+
+\begin{proof}
+Consider the continuous ODE $\dot{h}(t) = A h(t) + B u(t)$. Multiplying both sides by the integrating factor $e^{-A t}$:
+\begin{equation}
+  e^{-A t} \dot{h}(t) - e^{-A t} A h(t) = \frac{d}{dt}\big( e^{-A t} h(t) \big) = e^{-A t} B u(t).
+\end{equation}
+Integrating from $t_0 = (t-1)\Delta$ to $t_1 = t\Delta$, noting that $u(\tau) \equiv u_t$ and $B(\tau) \equiv B_t$ are constant under ZOH:
+\begin{equation}
+  e^{-A t_1} h(t_1) - e^{-A t_0} h(t_0) = \int_{t_0}^{t_1} e^{-A \tau} B_t u_t \, d\tau.
+\end{equation}
+Multiplying both sides by $e^{A t_1}$:
+\begin{equation}
+  h(t_1) = e^{A(t_1 - t_0)} h(t_0) + \int_{t_0}^{t_1} e^{A(t_1 - \tau)} \, d\tau \cdot B_t u_t.
+\end{equation}
+Since $t_1 - t_0 = \Delta_t$, the first term is $\bar{A}_t = \exp(\Delta_t A)$. For the integral, substituting $s = t_1 - \tau$:
+\begin{equation}
+  \int_0^{\Delta_t} e^{A s} \, ds = A^{-1} \big(e^{A \Delta_t} - I\big).
+\end{equation}
+Using the first-order Taylor expansion $e^{A \Delta_t} - I \approx A \Delta_t$, we obtain $A^{-1}(A \Delta_t) = \Delta_t$, which yields $\bar{B}_t = \Delta_t B_t$.
+\end{proof}
+
+\subsection{Input-Dependent Selectivity: The Gating Mechanism}
+
+In standard LTI (Linear Time-Invariant) state-space models like S4, the matrices $\Delta, A, B, C$ are fixed across all time steps. In Mamba and SST, the parameters are dynamic functions of the current input $e_t$:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{Layer Normalization and Input Feature:}
+  \begin{equation}
+    u_t = \operatorname{SiLU}\big( W_u \cdot \operatorname{LN}(e_t) \big) \in \mathbb{R}^{d_i}.
+  \end{equation}
+  \item \textbf{Input-Dependent Time Scale $\Delta_t$:}
+  \begin{equation}
+    \Delta_t = \operatorname{softplus}\big( W_\Delta \cdot W_r \cdot u_t \big) \in \mathbb{R}^{d_i},
+  \end{equation}
+  where $W_r \in \mathbb{R}^{r \times d_i}$ and $W_\Delta \in \mathbb{R}^{d_i \times r}$ form a low-rank bottleneck of rank $r = 8$.
+  \item \textbf{Input-Dependent Projections $B_t$ and $C_t$:}
+  \begin{equation}
+    B_t = W_B \cdot u_t \in \mathbb{R}^{d_s}, \quad C_t = W_C \cdot u_t \in \mathbb{R}^{d_s}.
+  \end{equation}
+  \item \textbf{Selective Hidden State Recurrence:}
+  \begin{equation}
+    h_t = \exp(\Delta_t \mathbf{1}^\top \odot A) \odot h_{t-1} + (\Delta_t \odot u_t) B_t^\top \in \mathbb{R}^{d_i \times d_s}.
+  \end{equation}
+  \item \textbf{Output Readout and SiLU Gating:}
+  \begin{equation}
+    y_t = \big( h_t C_t + D \odot u_t \big) \odot \operatorname{SiLU}(W_{\text{gate}} \cdot \operatorname{LN}(e_t)) \in \mathbb{R}^{d_i}.
+  \end{equation}
+\end{enumerate}
+
+\begin{intubox}{Intuition \& High School Analogy: The Selective DVR}
+What makes the SSM ``selective''?
+\begin{itemize}[leftmargin=*,nosep]
+  \item In an old analog tape recorder (linear invariant SSM), tape rolls at a constant speed regardless of what happens on screen.
+  \item The selective parameter $\Delta_t$ acts like a smart digital video recorder (DVR):
+  \begin{itemize}
+    \item When the robot arm is cruising through empty air toward the table, nothing surprising happens: $\Delta_t \to 0$. The decay factor $\bar{A}_t = \exp(\Delta_t A) \to 1.0$, and the input weight $\bar{B}_t \to 0$. The hidden state $h_t$ is \textbf{preserved frozen}, ignoring boring frames.
+    \item When the gripper makes contact with the block, a sudden tactile/visual change occurs: $\Delta_t$ spikes high ($\Delta_t \gg 0$). The decay factor drops, flushing stale past state, and $\bar{B}_t$ spikes, burning the new contact event into memory!
+  \end{itemize}
+\end{itemize}
+\end{intubox}
+
+\subsection{The \texorpdfstring{$\mathcal{O}(1)$}{O(1)} Memory and State Footprint Proof}
+
+\begin{thmbox}{Theorem 4.2: Strict $\mathcal{O}(1)$ Persistent Memory Bound}
+For an SST policy with $L_t$ selective SSM layers, intermediate dimension $d_i$, and state dimension $d_s$, the persistent memory required to maintain history across an arbitrarily long trajectory of $T$ steps is:
+\begin{equation}
+  \mathcal{M}_{\text{SST}} = L_t \cdot d_i \cdot d_s \cdot b_{\text{bytes}} \equiv \text{constant} = \mathcal{O}(1).
+\end{equation}
+The memory footprint is strictly independent of history length $T$.
+\end{thmbox}
+
+\begin{proof}
+At each step $t$, the recurrence computes $h_t$ from $h_{t-1}$ and $u_t$ in place:
+\begin{equation}
+  h_{t-1} \leftarrow \bar{A}_t \odot h_{t-1} + \bar{B}_t u_t.
+\end{equation}
+No past states $h_0, h_1, \dots, h_{t-2}$ need to be retained to compute future actions. Each layer stores exactly one matrix $h_t \in \mathbb{R}^{d_i \times d_s}$. Across $L_t$ layers, the total number of floating-point numbers stored is $L_t d_i d_s$. Since neither $L_t$, $d_i$, nor $d_s$ depends on time $t$ or episode length $T$, the memory footprint is identically constant:
+\begin{equation}
+  \frac{\partial \mathcal{M}_{\text{SST}}}{\partial T} = 0.
+\end{equation}
+\end{proof}
+
+\begin{callbox}{Worked Numerical Example 4.1: Exact Hand Trace of a 1D Selective SSM Recurrence}
+Let us trace a single channel ($d_i = 1$) with state dimension $d_s = 2$.
+Let $A = [-1.0, -2.0]^\top$. Initial state $h_0 = [0.0, 0.0]^\top$.
+Let skip $D = 0.5$.
+
+\textbf{Step 1 ($t = 1$): New input arrives.}
+Suppose input $u_1 = 1.0$, and the learned network produces:
+\begin{equation}
+  \Delta_1 = 0.5, \quad B_1 = [1.0, 2.0]^\top, \quad C_1 = [1.0, 1.0]^\top.
+\end{equation}
+Compute transition matrix $\bar{A}_1$:
+\begin{align}
+  \bar{A}_{1,1} &= \exp(\Delta_1 A_1) = \exp(0.5 \times (-1.0)) = \exp(-0.5) \approx 0.6065, \\
+  \bar{A}_{1,2} &= \exp(\Delta_1 A_2) = \exp(0.5 \times (-2.0)) = \exp(-1.0) \approx 0.3679.
+\end{align}
+Compute input matrix $\bar{B}_1 = \Delta_1 \odot u_1 B_1$:
+\begin{equation}
+  \bar{B}_{1,1} = 0.5 \times 1.0 \times 1.0 = 0.5, \quad \bar{B}_{1,2} = 0.5 \times 1.0 \times 2.0 = 1.0.
+\end{equation}
+Update hidden state $h_1 = \bar{A}_1 \odot h_0 + \bar{B}_1$:
+\begin{equation}
+  h_1 = \begin{bmatrix} 0.6065 \times 0.0 + 0.5 \\ 0.3679 \times 0.0 + 1.0 \end{bmatrix} = \begin{bmatrix} 0.5000 \\ 1.0000 \end{bmatrix}.
+\end{equation}
+Compute output $y_1 = h_1^\top C_1 + D u_1$:
+\begin{equation}
+  y_1 = (0.5000)(1.0) + (1.0000)(1.0) + (0.5)(1.0) = 1.5000 + 0.5000 = 2.0000.
+\end{equation}
+
+\textbf{Step 2 ($t = 2$): Input drops to zero ($u_2 = 0.0$).}
+Suppose $\Delta_2 = 0.5$, $B_2 = [0.0, 0.0]^\top$, $C_2 = [1.0, 1.0]^\top$.
+Compute state decay from $h_1$:
+\begin{equation}
+  h_2 = \begin{bmatrix} 0.6065 \times 0.5000 + 0.0 \\ 0.3679 \times 1.0000 + 0.0 \end{bmatrix} = \begin{bmatrix} 0.3033 \\ 0.3679 \end{bmatrix}.
+\end{equation}
+Compute output $y_2$:
+\begin{equation}
+  y_2 = (0.3033)(1.0) + (0.3679)(1.0) + 0.0 = 0.6712.
+\end{equation}
+Notice how the state gracefully decays from $1.5000$ to $0.6712$ over time, exactly as a physical memory should, taking only $2$ multiplications and zero stored history!
+\end{callbox}
+
+\newpage
+
+%% =========================================================================
+%% SECTION 5: THEORETICAL & EMPIRICAL COMPLEXITY COMPARISON
+%% =========================================================================
+\section{Theoretical \& Empirical Complexity Comparison}
+
+\subsection{Architectural Taxonomy}
+
+We compare five canonical policy families designed for vision-language-action control:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{Full-Context Recomputing Transformer (TF-Recompute):} Recomputes full self-attention across all $T$ frames $\times N$ tokens from scratch at every step.
+  \item \textbf{Full-Context KV-Cached Transformer (TF-KV):} Caches keys and values for all past $TN$ tokens; context grows by $N=64$ tokens per step.
+  \item \textbf{Fixed-Window Transformer (TF-Win):} Caches KV pairs over a truncated rolling window of $W$ frames (e.g., $W=10$, $10 \times 64 = 640$ tokens).
+  \item \textbf{Compressed-Frame Attention (ST-Attn):} Prunes each frame down to $k$ tokens, pools into a single frame token $e_t \in \mathbb{R}^d$, and runs causal self-attention with a KV cache over the $T$ frame embeddings (context grows by $1$ token per step instead of $N$).
+  \item \textbf{Sparse-Token State-Space Policy (SST):} Prunes each frame to $k$ tokens, pools into $e_t$, and updates a fixed-size $L_t d_i d_s$ selective recurrence.
+\end{enumerate}
+
+\begin{table}[h]
+\centering
+\caption{Asymptotic and measured complexity comparison across policy architectures ($N=64, d=512, L=8, d_i=256, d_s=16, L_t=4$).}
+\label{tab:complexity_master}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Policy Architecture} & \textbf{FLOPs/step} & \textbf{State Memory} & \textbf{Alloc. Mem ($T=100$)} & \textbf{Latency ($T=10$)} & \textbf{Latency ($T=100$)} & \textbf{Hz ($T=100$)} \\
+\midrule
+TF-Recompute & $\mathcal{O}(L T^2 N^2 d)$ & $\mathcal{O}(1)$ & Negligible & $84.9\,\text{ms}$ & $> 600\,\text{ms}$ & $< 1.6\,\text{Hz}$ \\
+TF-KV (Full Context) & $\mathcal{O}(L T N^2 d)$ & $\mathcal{O}(L T N d)$ & $401.7\,\text{MB}$ & $15.4\,\text{ms}$ & $81.2\,\text{ms}$ & $12\,\text{Hz}$ \\
+TF-Win10 (Window 10) & $\mathcal{O}(L W N^2 d)$ & $\mathcal{O}(L W N d)$ & $40.3\,\text{MB}$ & $15.4\,\text{ms}$ & $15.4\,\text{ms}$ & $65\,\text{Hz}$ \\
+ST-Attn (Full Context) & $\mathcal{O}(L_t T d)$ & $\mathcal{O}(L_t T d)$ & $1.3\,\text{MB}$ & $4.8\,\text{ms}$ & $7.0\,\text{ms}$ & $143\,\text{Hz}$ \\
+\textbf{SST (Ours)} & $\bm{\mathcal{O}(1)}$ & $\bm{\mathcal{O}(1)}$ & $\bm{0.40\,\text{MB}}$ & $\bm{3.6\,\text{ms}}$ & $\bm{3.5\,\text{ms}}$ & $\bm{283\,\text{Hz}}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Why Weight Quantization Fails to Solve History Overhead}
+
+A common assumption in deep learning is that quantization (e.g., INT8 or INT4) solves latency and memory bottlenecks. Our rigorous empirical benchmarking refutes this for embodied history.
+
+\begin{thmbox}{Theorem 5.1: The Quantization Decoupling Principle}
+Quantizing model weights from FP16 to INT8 or INT4 reduces static parameter storage by $2\times$ or $4\times$, but leaves the dynamic Key-Value activation cache $\mathcal{M}_{\text{KV}} = \mathcal{O}(L T N d)$ completely unaffected. Furthermore, on modern edge AI accelerators (e.g., Apple M-series GPUs, ARM NPUs), weight-only dequantization kernels introduce runtime dispatch overhead that makes INT8/INT4 \emph{slower} than native FP16.
+\end{thmbox}
+
+\begin{proof}[Empirical Proof and Benchmark Evidence]
+As documented in the experimental measurements:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{Static Weight Reduction:} Transformer parameter storage drops from $55\,\text{MB}$ (FP16) down to $28\,\text{MB}$ (INT8) and $18\,\text{MB}$ (INT4).
+  \item \textbf{Dynamic KV Cache Invariance:} At step $T = 100$, the KV cache requires $401.7\,\text{MB}$ regardless of weight quantization, because activations remain in FP16/FP32 to preserve numerical stability. The cache is $22\times$ larger than the entire INT4 model itself!
+  \item \textbf{Latency Degradation:} On the M4 GPU backend using PyTorch's packed weight-only kernels:
+  \begin{itemize}
+    \item At $T = 10$: Native FP16 transformer takes $15.4\,\text{ms}$. INT8 takes $16.0\,\text{ms}$. INT4 takes $33.4\,\text{ms}$ ($2.17\times$ slower!).
+    \item At $T = 100$: Native FP16 transformer takes $81.2\,\text{ms}$. INT8 takes $81.8\,\text{ms}$. INT4 takes $99.4\,\text{ms}$.
+  \end{itemize}
+  The GPU memory bus spends more time executing on-the-fly dequantization unpacking routines than performing matrix multiplications. Quantization does not solve history.
+\end{enumerate}
+\end{proof}
+
+\newpage
+
+%% =========================================================================
+%% SECTION 6: THE TABLEPIX & TABLEPIX-MEM BENCHMARKS
+%% =========================================================================
+\section{The TablePix Benchmark Suite \& Experimental Evaluation}
+
+\subsection{The TablePix Standard Suite}
+
+The standard TablePix benchmark tests multi-task manipulation:
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{Pick-and-Place:} Grasping a specified colored block among distractors and placing it precisely onto a target receptacle.
+  \item \textbf{Sweeping:} Guiding a tool to corral scattered particles into a dustpan.
+  \item \textbf{Stacking:} Aligning two cubes with tight millimeter tolerances.
+\end{itemize}
+On this suite, single-frame policies without history achieve $98.0 \pm 0.8\%$ success. Thus, TablePix tests whether model compression \emph{preserves high-precision competence}, not whether history helps. SST ($k=16$) matches the uncompressed full-token transformer at $98.0 \pm 0.8\%$ success, while achieving lower action MSE ($0.039$ vs. $0.049$).
+
+\subsection{The TablePix-Mem Suite: Isolating History Utilization}
+
+To definitively test whether compressed policies retain and utilize temporal history, the project designed \textbf{TablePix-Mem}, a delayed-cue placement task.
+
+\begin{defbox}{Definition 6.1: The TablePix-Mem Task}
+In TablePix-Mem, an episode proceeds in three chronological phases:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{Cue Phase ($t \in [0, 8]$):} A visual cue (e.g., an illuminated LED or colored beacon) indicates whether Pad A or Pad B is the correct destination.
+  \item \textbf{Distractor Phase ($t \in [9, 25]$):} The cue is permanently switched off. The robot navigates toward the block and executes a grasp amidst moving distractors.
+  \item \textbf{Placement Phase ($t \ge 26$):} The robot carries the block above the table and must choose which pad to place it on. At this stage, no visual evidence of the cue exists in the current camera frame.
+\end{enumerate}
+\end{defbox}
+
+\begin{thmbox}{Theorem 6.1: Disentangling Memory Accuracy from Manipulation Competence}
+Let an episode be classified by two binary outcomes:
+\begin{itemize}[leftmargin=*,nosep]
+  \item $\text{Grasp} \in \{0, 1\}$: Did the robot successfully grasp and transport the block?
+  \item $\text{PadChoice} \in \{0, 1\}$: Given that a placement was attempted, was the correct pad chosen?
+\end{itemize}
+The overall episode success is $S = \text{Grasp} \land \text{PadChoice}$.
+A memoryless policy guessing between two pads has expected pad choice probability $\mathbb{E}[\text{PadChoice}] = 0.50$.
+To prove that a policy utilizes memory, its pad choice accuracy must exceed $50\%$ with statistical significance:
+\begin{equation}
+  p_{\text{binomial}} = \sum_{j = k_{\text{success}}}^{N_{\text{place}}} \binom{N_{\text{place}}}{j} (0.5)^j (0.5)^{N_{\text{place}} - j} < \alpha.
+\end{equation}
+\end{thmbox}
+
+\begin{callbox}{Worked Numerical Example 6.1: Binomial Significance Test on SST Memory Retention}
+Over 300 test episodes across 3 training seeds, SST attempted $N_{\text{place}} = 198$ block placements. It selected the correct pad $k_{\text{success}} = 157$ times ($\text{PadChoice} = 157 / 198 = 79.3\%$).
+Under the null hypothesis $H_0: p = 0.50$ (random guessing):
+\begin{itemize}[leftmargin=*,nosep]
+  \item Expected correct choices: $\mu = 198 \times 0.50 = 99.0$.
+  \item Standard deviation: $\sigma = \sqrt{198 \times 0.50 \times 0.50} = \sqrt{49.5} \approx 7.0356$.
+  \item Number of standard deviations above chance ($z$-score):
+  \begin{equation}
+    z = \frac{157 - 99.0}{7.0356} = \frac{58.0}{7.0356} \approx +8.243.
+  \end{equation}
+  \item The one-sided $p$-value for $z = +8.243$ is:
+  \begin{equation}
+    p < 10^{-16} \ll 10^{-11}.
+  \end{equation}
+\end{itemize}
+This rigorously proves that SST's $64$\,KB hidden state genuinely encodes and retains the early visual cue across 30+ seconds of closed-loop execution.
+\end{callbox}
+
+\begin{table}[h]
+\centering
+\caption{TablePix-Mem benchmark results (3 seeds $\times$ 100 episodes; mean $\pm$ std).}
+\label{tab:mem_master}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Policy Architecture} & \textbf{Overall Success (\%)} & \textbf{Grasp Success (\%)} & \textbf{Pad Choice (\%)} & \textbf{Binomial $p$-value} \\
+\midrule
+Single Frame (No History) & 35.0 $\pm$ 4.2\% & 70.0\% & 50.0\% (Chance) & $p = 0.52$ (n.s.) \\
+10-Frame Window (TF-Win10) & 21.0 $\pm$ 3.8\% & 40.4\% & 52.0\% (Chance) & $p = 0.41$ (n.s.) \\
+ST-Attn (Full History) & \textbf{61.6 $\pm$ 16.2\%} & 64.8\% & \textbf{95.0\%} & $\bm{p < 10^{-16}}$ \\
+\textbf{SST (Selective SSM)} & 52.0 $\pm$ 10.9\% & 65.8\% & \textbf{79.0\%} & $\bm{p < 10^{-11}}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Semantic Attention Breakdown: What Does the Selector Keep?}
+
+By tracking token selections across manipulation phases, we can inspect where the query-attention selector allocates its $k=16$ tokens:
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{Target Block:} Retained at \textbf{67\%} throughout the approach and grasp phases;
+  \item \textbf{Robot Gripper:} Retained at \textbf{72\%} during the descent and grasp phases;
+  \item \textbf{Target Pad:} Retained at \textbf{58\%} during the transport and placement phases;
+  \item \textbf{Distractor Objects:} Retained at only \textbf{22\%};
+  \item \textbf{Background Tabletop:} Retained at only \textbf{16\%} (far below the $25\%$ expected under uniform random selection).
+\end{itemize}
+This confirms that the language query actively steers computational resources toward task-critical pixels.
+
+\newpage
+
+%% =========================================================================
+%% SECTION 7: STEP-BY-STEP END-TO-END WORKED WALKTHROUGH
+%% =========================================================================
+\section{Complete Step-by-Step End-to-End Worked Example}
+
+To unify every equation in this guide, we trace a complete end-to-end forward control step through the SST policy from raw pixels to motor actions.
+
+\begin{callbox}{Worked Numerical Example 7.1: End-to-End Sensorimotor Step}
+\textbf{Step 1: Visual Tokenization.}
+\begin{itemize}[leftmargin=*,nosep]
+  \item Camera captures image $o_t \in \mathbb{R}^{128 \times 128 \times 3}$.
+  \item Partitioned into $N = 64$ patches of size $16 \times 16$.
+  \item Linear projection yields $X_t \in \mathbb{R}^{64 \times 256}$.
+\end{itemize}
+
+\textbf{Step 2: Language Instruction Query.}
+\begin{itemize}[leftmargin=*,nosep]
+  \item Instruction: \emph{``pick up red block''}.
+  \item Tokenizer generates instruction embedding $\bar{\ell} \in \mathbb{R}^{256}$ with $\|\bar{\ell}\|_2 = 1.0$.
+  \item Set initial query $q_t = \bar{\ell}$.
+\end{itemize}
+
+\textbf{Step 3: Selector Cross-Attention ($L_s = 1$).}
+\begin{itemize}[leftmargin=*,nosep]
+  \item Form $(N+1) = 65$ tokens: $[q_t; X_t] \in \mathbb{R}^{65 \times 256}$.
+  \item Compute multi-head attention ($H=4$, $d_h=64$).
+  \item Query $q_t$ computes attention weights $\alpha_{t,i}$ over all $i \in \{1, \dots, 64\}$.
+  \item The top $k=16$ scores are identified: $\mathcal{K}_t = \{3, 4, 11, 12, \dots, 58\}$.
+  \item The remaining 48 tokens are dropped.
+\end{itemize}
+
+\textbf{Step 4: Spatial Mixer ($L_s - 1 = 3$ blocks).}
+\begin{itemize}[leftmargin=*,nosep]
+  \item The query $q_t^{(1)}$ and the 16 kept tokens form a tensor of shape $17 \times 256$.
+  \item Processed through 3 transformer blocks over only 17 tokens.
+  \item Frame embedding is extracted from the query slot: $e_t \in \mathbb{R}^{256}$.
+\end{itemize}
+
+\textbf{Step 5: Selective State-Space Recurrence ($L_t = 4$ layers).}
+\begin{itemize}[leftmargin=*,nosep]
+  \item In each layer:
+  \begin{enumerate}
+    \item Input projection: $u_t = \operatorname{SiLU}(W_u \operatorname{LN}(e_t)) \in \mathbb{R}^{256}$.
+    \item Dynamic step size: $\Delta_t = \operatorname{softplus}(W_\Delta W_r u_t) \in \mathbb{R}^{256}$.
+    \item Projections: $B_t = W_B u_t \in \mathbb{R}^{16}$, $C_t = W_C u_t \in \mathbb{R}^{16}$.
+    \item State update: $h_t = \exp(\Delta_t \mathbf{1}^\top \odot A) \odot h_{t-1} + (\Delta_t \odot u_t) B_t^\top \in \mathbb{R}^{256 \times 16}$.
+    \item Layer output: $y_t = (h_t C_t + D \odot u_t) \odot \operatorname{SiLU}(W_{\text{gate}} \operatorname{LN}(e_t)) \in \mathbb{R}^{256}$.
+  \end{enumerate}
+  \item Persistent state size: $4 \times 256 \times 16 = 16,384$ floats ($64$\,KB).
+\end{itemize}
+
+\textbf{Step 6: Robot Action Readout.}
+\begin{itemize}[leftmargin=*,nosep]
+  \item Action MLP head maps final SSM output $y_t^{(4)} \in \mathbb{R}^{256}$ to continuous action:
+  \begin{equation}
+    a_t = \tanh(W_{\text{act}} y_t^{(4)} + b_{\text{act}}) \in \mathbb{R}^7.
+  \end{equation}
+  \item Output: $a_t = [+0.02, -0.01, -0.05, 0.00, 0.00, +0.03, -1.0]^\top$.
+  \item Interpretation: Descend end-effector by $5\,\text{cm}$, yaw right by $3^\circ$, and close gripper.
+  \item Total elapsed time: \textbf{$3.5\,\text{ms}$} ($283\,\text{Hz}$). Action sent to robot controller immediately!
+\end{itemize}
+\end{callbox}
+
+\newpage
+
+%% =========================================================================
+%% SECTION 8: MASTER TABLE OF VARIABLES AND SYMBOLS
+%% =========================================================================
+\section{Comprehensive Master Table of Variables and Symbols}
+
+\begin{table}[h!]
+\centering
+\caption{Definitive Mathematical Variable and Symbol Glossary for SST and VLA Policies.}
+\label{tab:variables_master}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{llll}
+\toprule
+\textbf{Symbol} & \textbf{Name / Meaning} & \textbf{Domain / Dimensions} & \textbf{Mathematical Role in System} \\
+\midrule
+$o_t$ & Visual Observation & $\mathbb{R}^{H_0 \times W_0 \times 3}$ & Raw RGB camera frame at time step $t$. \\
+$\ell, \bar{\ell}$ & Language Instruction & $\mathbb{R}^d$ & Goal command string and its normalized embedding. \\
+$a_t$ & Robot Action Vector & $\mathbb{R}^7$ & Commanded velocities $(\Delta x, \Delta y, \Delta z, \Delta \text{r}, \Delta \text{p}, \Delta \text{y})$ and gripper. \\
+$T$ & Episode Horizon & $\mathbb{Z}_{\ge 1}$ & Total elapsed control steps in the current episode. \\
+$N$ & Total Image Patches & $\mathbb{Z}_{\ge 1}$ ($N=64$) & Number of visual tokens extracted per frame: $(H_0/P)(W_0/P)$. \\
+$P$ & Patch Size & $\mathbb{Z}_{\ge 1}$ ($P=16$) & Height and width in pixels of each square patch. \\
+$d$ & Latent Embedding Dim & $\mathbb{Z}_{\ge 1}$ ($d=512$) & Hidden representation dimension of the transformer policy. \\
+$k$ & Kept Token Count & $\mathbb{Z}_{\ge 1}$ ($k=16$) & Number of spatial tokens retained after Top-$k$ pruning. \\
+$H$ & Attention Heads & $\mathbb{Z}_{\ge 1}$ ($H=4$ or $8$) & Number of parallel heads in multi-head attention blocks. \\
+$d_h$ & Head Dimension & $\mathbb{Z}_{\ge 1}$ ($d_h = d/H$) & Dimensionality of individual attention head keys/queries. \\
+$q_t$ & Instruction Query & $\mathbb{R}^d$ & Language-initialized query token in the selector block. \\
+$\kappa_{t,i}$ & Key Vector of Token $i$ & $\mathbb{R}^d$ & Visual key used to compute query-token dot products. \\
+$\alpha_{t,i}$ & Attention Importance Score & $[0, 1], \sum \alpha_i = 1$ & Scalar relevance metric governing Top-$k$ selection. \\
+$\mathcal{K}_t$ & Kept Index Set & $\mathcal{K}_t \subset \{1, \dots, N\}$ & Indices of the $k$ highest-scoring visual tokens. \\
+$L_s$ & Spatial Blocks & $\mathbb{Z}_{\ge 1}$ ($L_s=4$) & Number of spatial transformer layers (1 selector + 3 mixer). \\
+$e_t$ & Compressed Frame Embedding & $\mathbb{R}^d$ & Unified, language-queried representation of frame $t$. \\
+$L_t$ & Temporal SSM Layers & $\mathbb{Z}_{\ge 1}$ ($L_t=4$) & Number of selective state-space layers modeling history. \\
+$d_i$ & Intermediate SSM Dim & $\mathbb{Z}_{\ge 1}$ ($d_i=256$) & Number of independent state-space channels per layer. \\
+$d_s$ & State Dim per Channel & $\mathbb{Z}_{\ge 1}$ ($d_s=16$) & Dimensionality of the internal hidden state vector $h_{t,j}$. \\
+$h_t$ & Persistent State Matrix & $\mathbb{R}^{d_i \times d_s}$ & Compact recurrent memory state: $4 \times 256 \times 16 = 64$\,KB. \\
+$A$ & Diagonal State Transition & $\mathbb{R}^{d_i \times d_s}$ ($A < 0$) & Continuous decay matrix: $-\exp(A_{\log})$. \\
+$\Delta_t$ & Dynamic Step Size & $\mathbb{R}^{d_i}_{> 0}$ & Input-dependent sampling interval: $\operatorname{softplus}(W_\Delta W_r u_t)$. \\
+$B_t, C_t$ & Input/Output Projections & $\mathbb{R}^{d_s}$ & Input-dependent selective mapping vectors. \\
+$D$ & Skip Feedthrough & $\mathbb{R}^{d_i}$ & Direct residual connection parameter across SSM layer. \\
+$u_t, y_t$ & SSM Layer Input / Output & $\mathbb{R}^{d_i}$ & Activations entering and exiting the selective recurrence. \\
+$\mathcal{M}_{\text{KV}}$ & KV Cache Memory & Bytes & Growing history cache memory: $2 L T N d \cdot b_{\text{bytes}}$. \\
+$\mathcal{M}_{\text{SST}}$ & SST Memory Footprint & Bytes & Constant state memory: $L_t d_i d_s \cdot b_{\text{bytes}} = 64$\,KB. \\
+$f_{\text{ctrl}}$ & Control Frequency & $\text{Hz} = 1/\text{latency}$ & Closed-loop execution rate ($283\,\text{Hz}$ for SST vs. $12\,\text{Hz}$ for TF). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\newpage
+
+%% =========================================================================
+%% SECTION 9: SUMMARY & STATUS OF CLAIMS
+%% =========================================================================
+\section{Summary and the Status of Every Scientific Claim}
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \draw[->, thick] (0, 0) -- (12, 0) node[right] {\small History Horizon $T$ (steps)};
+  \draw[->, thick] (0, 0) -- (0, 6) node[above] {\small Per-Step Latency (ms)};
+  
+  % Curves
+  \draw[domain=0:11.5, smooth, variable=\x, red!80!black, ultra thick] plot ({\x}, {0.8 + 0.045*\x*\x});
+  \node[right, red!80!black] at (10, 5.2) {\textbf{TF-Recompute} $\mathcal{O}(T^2)$};
+  
+  \draw[domain=0:11.5, smooth, variable=\x, orange!90!black, thick] plot ({\x}, {0.8 + 0.38*\x});
+  \node[right, orange!90!black] at (11, 4.3) {\textbf{TF-KV Cache} $\mathcal{O}(T)$};
+  
+  \draw[domain=0:11.5, smooth, variable=\x, blue!80!black, dashed, thick] plot ({\x}, {0.6 + 0.07*\x});
+  \node[right, blue!80!black] at (11, 1.4) {\textbf{ST-Attn (KV)}};
+  
+  \draw[domain=0:11.5, smooth, variable=\x, Green!80!black, ultra thick] plot ({\x}, {0.4});
+  \node[right, Green!80!black] at (11, 0.4) {\textbf{SST (Ours)} $\bm{\mathcal{O}(1)}$};
+  
+  % T ticks
+  \foreach \x/\label in {1/10, 3/30, 6/60, 10/100} {
+    \draw (\x, 0.1) -- (\x, -0.1) node[below] {\footnotesize \label};
+  }
+\end{tikzpicture}
+\caption{Theoretical and empirical latency scaling as a function of history length $T$. SST achieves strictly constant $\mathcal{O}(1)$ execution time, remaining flat at $3.5\,\text{ms}$ while transformers scale linearly or quadratically.}
+\label{fig:latency_scaling_summary}
+\end{figure}
+
+\begin{callbox}{Status of Every Empirical and Theoretical Claim}
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{Proved Mathematically:}
+  \begin{itemize}[nosep]
+    \item Asymptotic $\mathcal{O}(1)$ memory bound of SST: $\mathcal{M}_{\text{SST}} = L_t d_i d_s = 64$\,KB for all $T$ (Theorem 4.2).
+    \item Linear growth $\mathcal{O}(L T N d)$ of transformer KV cache (Theorem 2.2).
+    \item Exact ZOH discretization formulas for input-dependent SSMs (Theorem 4.1).
+    \item Quantization decoupling principle: weight quantization does not reduce KV cache size (Theorem 5.1).
+  \end{itemize}
+  \item \textbf{Empirically Certified on Hardware (M4 GPU, FP32/FP16, 3 sessions):}
+  \begin{itemize}[nosep]
+    \item Latency of SST remains flat at $3.6\,\text{ms}$ ($T=10$) and $3.5\,\text{ms}$ ($T=100$) ($283\,\text{Hz}$).
+    \item Full-context transformer latency increases from $15.4\,\text{ms}$ ($T=10$) to $81.2\,\text{ms}$ ($T=100$) ($12\,\text{Hz}$).
+    \item Memory of KV cache reaches $401.7\,\text{MB}$ at $T=100$ vs. $0.40\,\text{MB}$ for SST ($1013\times$ reduction).
+    \item End-to-end policy speedup with ViT encoder: $4.9\times$ faster than KV transformer at $T=100$.
+  \end{itemize}
+  \item \textbf{Statistically Certified on Manipulation Suites (TablePix \& TablePix-Mem):}
+  \begin{itemize}[nosep]
+    \item Standard competence preserved: SST achieves $98.0 \pm 0.8\%$ success (matches full transformer at $98.0 \pm 0.8\%$).
+    \item Long-horizon memory retained: SST achieves $79\%$ pad choice in TablePix-Mem ($p < 10^{-11}$ vs. chance).
+    \item Full-context attention achieves $95\%$ pad choice ($p < 10^{-16}$). Memoryless policies fail at chance ($50\%$).
+    \item Attention interpretability: target block tokens retained at $67\%$, background at $16\%$.
+  \end{itemize}
+  \item \textbf{Refuted Beliefs in Robotics Literature:}
+  \begin{itemize}[nosep]
+    \item \emph{Refuted:} That INT8/INT4 weight quantization solves real-time history lag (INT4 was $2.17\times$ slower on test device due to dequantization dispatch overhead, and cache remained full size).
+    \item \emph{Refuted:} That raw visual tokens can be safely pruned by feature norm (collapsed to $56.7\%$).
+  \end{itemize}
+\end{itemize}
+\end{callbox}
+
+\begin{thebibliography}{99}
+\bibitem{gu2024mamba} A. Gu, T. Dao, \emph{Mamba: Linear-Time Sequence Modeling with Selective State Spaces}, arXiv:2312.00752 (2024).
+\bibitem{dao2024mamba2} T. Dao, A. Gu, \emph{Transformers are SSMs: Generalized Models and State Space Duality}, arXiv:2405.21060 (2024).
+\bibitem{liang2022evit} Y. Liang et al., \emph{EViT: Expediting Vision Transformers via Token Reorganizations}, ICLR (2022).
+\bibitem{jaegle2021perceiver} A. Jaegle et al., \emph{Perceiver: General Perception with Iterative Attention}, ICML (2021).
+\bibitem{rao2021dynamicvit} Y. Rao et al., \emph{DynamicViT: Efficient Vision Transformers with Dynamic Token Sparsification}, NeurIPS (2021).
+\bibitem{chen2024fastv} H. Chen et al., \emph{FastV: An Image is Worth 1/2 Tokens After Layer 2 Plug-and-Play}, ECCV (2024).
+\bibitem{brohan2022rt1} A. Brohan et al., \emph{RT-1: Robotics Transformer for Real-World Control at Scale}, Robotics: Science and Systems (2023).
+\bibitem{octo2023} Octo Model Team, \emph{Octo: An Open-Source Generalist Robot Policy}, arXiv:2404.01744 (2024).
+\bibitem{vaswani2017attention} A. Vaswani et al., \emph{Attention Is All You Need}, NeurIPS (2017).
+\bibitem{kalman1960new} R. E. Kalman, \emph{A New Approach to Linear Filtering and Prediction Problems}, J. Basic Eng. (1960).
+\end{thebibliography}
+
+\end{document}

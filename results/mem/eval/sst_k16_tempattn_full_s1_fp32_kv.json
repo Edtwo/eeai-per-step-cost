@@ -1,0 +1,13 @@
+{
+ "success": 0.4266666666666667,
+ "per_task": [
+  0.37,
+  0.48,
+  0.43
+ ],
+ "mean_steps": 28.828125,
+ "name": "sst_k16_tempattn_full",
+ "seed": 1,
+ "precision": "fp32",
+ "mode": "kv"
+}

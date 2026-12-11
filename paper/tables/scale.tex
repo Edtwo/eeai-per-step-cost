@@ -1,0 +1,28 @@
+\begin{table}[t]
+\centering\scriptsize\setlength{\tabcolsep}{4pt}
+\caption{Per-step latency in the larger-width proxy ($d{=}512$, $N{=}256$ tokens/frame, ${\sim}$28\,M parameters, random weights, FP16 unless noted; M4 GPU, batch 1, idle host). Latency is the mean over 3 interleaved sessions of the median of 300 steps (std across sessions at most 1.4\,ms); p99 is the worst session's 99th percentile and State the persistent rollout state, both at the longest history shown. Packed INT8/INT4 kernels on this backend are slower than FP16. The pruned transformer is reproducibly slower at $T{=}50$ than at $T{=}100$ in every session, presumably a kernel-selection effect. Fixed-window rows cost the same at any episode length but forget older frames. A ViT-B/16 encoder (86\,M parameters) adds 16.2\,ms per frame to every row. $^\dagger$Not run: attention scores would exceed 4\,GB.}
+\label{tab:scale}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{ms / step} & State & p99 \\
+\cmidrule(lr){2-4}
+Architecture & $T{=}10$ & $T{=}50$ & $T{=}100$ & (MB) & (ms) \\
+\midrule
+Transformer, no history & 8.9 & 8.9 & 8.9 & 4.2 & 10.8 \\
+Transformer, fixed 2-frame window & 9.6 & 9.6 & 9.6 & 8.2 & 10.8 \\
+Transformer, fixed 10-frame window & 15.4 & 15.4 & 15.4 & 40.3 & 17.2 \\
+\midrule
+Transformer, recompute & 84.9 & n/r$^\dagger$ & n/r$^\dagger$ & -- & -- \\
+Transformer, KV cache & 15.4 & 44.3 & 81.2 & 401.7 & 82.0 \\
+Transformer + pruning, KV cache & 13.1 & 23.9 & 20.9 & 101.7 & 27.7 \\
+ST-Attn, KV cache & 4.8 & 5.9 & 7.0 & 1.3 & 10.8 \\
+SSM, no pruning & 5.2 & 5.2 & 5.2 & 0.4 & 5.8 \\
+SST & 3.6 & 3.5 & 3.5 & 0.4 & 3.7 \\
+\midrule
+Transformer, KV cache, INT8 & 16.0 & 44.8 & 81.8 & 401.7 & 85.2 \\
+Transformer, KV cache, INT4 & 33.4 & 62.1 & 99.4 & 401.7 & 105.5 \\
+SST, INT8 & 5.3 & 5.3 & 5.3 & 0.4 & 9.8 \\
+SST, INT4 & 9.7 & 9.6 & 9.5 & 0.4 & 14.3 \\
+\bottomrule
+\end{tabular}
+\end{table}

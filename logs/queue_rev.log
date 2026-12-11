@@ -1,0 +1,13 @@
+OK SUITE=mem python3 pretrain_tokenizer.py > ../logs/mem/pretrain.log 2>&1
+OK (SUITE=mem python3 train.py --name sst_k16 --seed 0 --steps 2000 && SUITE=mem python3 eval
+OK (SUITE=mem python3 train.py --name tf --seed 0 --steps 2000 && SUITE=mem python3 evaluate.
+OK (SUITE=mem python3 train.py --name sst_k16_tempattn_full --seed 0 --steps 2000 && SUITE=me
+FAIL(1) (SUITE=mem python3 train.py --name tf_prune16_full --seed 0 --steps 2000 && SUITE=mem pyth
+OK (SUITE=mem python3 train.py --name sst_k16 --seed 1 --steps 2000 && SUITE=mem python3 eval
+OK (SUITE=mem python3 train.py --name frame_k64 --seed 0 --steps 2000 && SUITE=mem python3 ev
+OK (SUITE=mem python3 train.py --name sst_k16_tempattn --seed 0 --steps 2000 && SUITE=mem pyt
+OK (SUITE=std python3 train.py --name sst_k16_random --seed 1 --steps 2000 && SUITE=std pytho
+OK (SUITE=std python3 train.py --name sst_k16_random --seed 2 --steps 2000 && SUITE=std pytho
+OK (SUITE=std python3 train.py --name frame_k64 --seed 0 --steps 2000 && SUITE=std python3 ev
+OK (SUITE=mem python3 train.py --name sst_k16 --seed 2 --steps 2000 && SUITE=mem python3 eval
+QUEUE_DONE

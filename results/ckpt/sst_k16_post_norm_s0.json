@@ -1,0 +1,16 @@
+{
+ "name": "sst_k16_post_norm",
+ "seed": 0,
+ "cfg": {
+  "kind": "sst",
+  "k": 16,
+  "scorer": "post_norm",
+  "d": 128,
+  "heads": 4,
+  "vocab": 11
+ },
+ "val_mse": 0.03792720683071142,
+ "params": 1078563,
+ "train_time_s": 614.154815196991,
+ "steps": 2000
+}

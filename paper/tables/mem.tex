@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering\scriptsize\setlength{\tabcolsep}{4pt}
+\caption{Memory-dependent suite (TablePix-Mem): the target pad is marked only during the first 4 frames. Success over 300 held-out episodes (mean$\pm$std over 3 seeds, $^\ddagger$single seed). \emph{Pad choice}: share of placements on the marked pad (50\% = guessing). \emph{Guess ref.}: the success the same policy would get by choosing the pad at random (half its placement rate). Pad choice pools all placements of all seeds; the guess reference averages the same seeds as success. Latency and state are measured for the trained policies (M4 GPU, FP32) at step 32, the end of a typical episode; windowed models keep 10 frames. Full-context transformers are trained with 4 episodes per batch.}
+\label{tab:mem}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Policy & Context & Success (\%) & Guess ref.\ (\%) & Pad choice (\%) & ms/step & State (MB) \\
+\midrule
+Single-frame head$^\ddagger$ & 1 & 35.0 & 35.2 & 50 & 1.4 & -- \\
+Frame-only head, frozen tokens$^\ddagger$ & 1 & 26.0 & 24.2 & 54 & 1.4 & -- \\
+Transformer, KV cache$^\ddagger$ & 10 & 34.3 & 32.0 & 51 & 3.7 & 2.56 \\
+ST-Attn$^\ddagger$ & 10 & 21.0 & 20.0 & 52 & 2.7 & 0.04 \\
+ST-Attn & all & 61.6{\scriptsize$\pm$16.2} & 32.3 & 95 & 2.0 & 0.11 \\
+SST & all & 52.0{\scriptsize$\pm$10.9} & 32.7 & 79 & 3.0 & 0.08 \\
+\bottomrule
+\end{tabular}
+\end{table}

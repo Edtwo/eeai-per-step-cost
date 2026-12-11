@@ -1,0 +1,16 @@
+{
+ "success": 0.97,
+ "per_task": [
+  0.98,
+  0.98,
+  0.96,
+  0.98,
+  0.98,
+  0.94
+ ],
+ "mean_steps": 28.082474226804123,
+ "name": "sst_k64",
+ "seed": 0,
+ "precision": "fp32",
+ "mode": "recompute"
+}

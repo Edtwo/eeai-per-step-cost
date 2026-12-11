@@ -1,0 +1,4 @@
+OK while pgrep -f "name tf --seed 1" >/dev/null; do sleep 20; done
+OK (python3 train.py --name tf --seed 2 --steps 2000 && python3 evaluate.py --name tf --seed 
+OK (python3 train.py --name tf_prune16 --seed 0 --steps 2000 && python3 evaluate.py --name tf
+QUEUE_DONE

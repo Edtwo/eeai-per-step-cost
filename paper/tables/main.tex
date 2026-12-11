@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering\scriptsize\setlength{\tabcolsep}{4pt}
+\caption{Standard suite: closed-loop success over 300 episodes (mean$\pm$std over 3 training seeds; $^\ddagger$single seed), held-out action MSE, and the persistent rollout state of the evaluated configuration (FP32): a 10-frame cache or frame buffer for windowed models, the fixed state for SSM models. Params include the 0.16\,M tokenizer. Quantised rows reuse the FP32 checkpoints (post-training, weight-only); weight quantisation does not change the state. Proxy timings are in \cref{tab:scale}; trained-scale timings at the memory-suite horizon are in \cref{tab:mem}.}
+\label{tab:main}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Policy & Params (M) & Success (\%) & Action MSE & State (MB) \\
+\midrule
+Single-frame head (no history)$^\ddagger$ & 0.61 & 98.0 & 0.044 & -- \\
+Transformer (recompute) & 1.03 & 98.9{\scriptsize$\pm$0.4} & 0.049 & 0.33 \\
+Transformer (KV cache) & 1.03 & 97.8{\scriptsize$\pm$1.3} & 0.049 & 2.56 \\
+\quad + INT8 weights & 1.03 & 98.7{\scriptsize$\pm$0.7} & -- & same \\
+Transformer + token pruning ($k{=}16$)$^\ddagger$ & 1.23 & 98.3 & 0.040 & 0.68 \\
+ST-Attn: sparse tokens + temporal attention$^\ddagger$ & 1.03 & 98.3 & 0.041 & 0.04 \\
+SSM, no pruning ($k{=}64$)$^\ddagger$ & 1.10 & 97.0 & 0.038 & 0.08 \\
+SST: sparse tokens + SSM ($k{=}16$) & 1.08 & 95.2{\scriptsize$\pm$3.5} & 0.039 & 0.08 \\
+\quad + INT8 weights & 1.08 & 95.1{\scriptsize$\pm$3.6} & -- & same \\
+\bottomrule
+\end{tabular}
+\end{table}

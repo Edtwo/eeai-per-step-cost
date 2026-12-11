@@ -1,0 +1,16 @@
+{
+ "success": 0.97,
+ "per_task": [
+  0.96,
+  0.96,
+  0.98,
+  0.96,
+  0.98,
+  0.98
+ ],
+ "mean_steps": 27.969072164948454,
+ "name": "sst_k16_post_mlp",
+ "seed": 1,
+ "precision": "fp32",
+ "mode": "recompute"
+}

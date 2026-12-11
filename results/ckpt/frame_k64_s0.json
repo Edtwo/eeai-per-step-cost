@@ -1,0 +1,16 @@
+{
+ "name": "frame_k64",
+ "seed": 0,
+ "cfg": {
+  "kind": "sst",
+  "k": 64,
+  "temporal_layers": 0,
+  "d": 128,
+  "heads": 4,
+  "vocab": 11
+ },
+ "val_mse": 0.04490332221061499,
+ "params": 614019,
+ "train_time_s": 328.7439408302307,
+ "steps": 2000
+}

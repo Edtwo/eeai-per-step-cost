@@ -1,0 +1,53 @@
+% Figure 1: system overview (vector, TikZ). Width ~13.5cm.
+\begin{tikzpicture}[
+  font=\scriptsize, >={Stealth[length=4pt]},
+  tok/.style={draw=black!50, minimum width=2.4mm, minimum height=2.4mm, inner sep=0pt},
+  box/.style={draw=black!70, rounded corners=2pt, align=center, inner sep=3pt, minimum height=9mm},
+  hdr/.style={font=\footnotesize\bfseries, anchor=west},
+  cost/.style={font=\scriptsize, align=left, anchor=west}
+]
+\newcommand{\grid}[4]{% x, y, fill, name
+  \foreach \i in {0,...,3} { \foreach \j in {0,...,3} {
+    \node[tok, fill=#3] at (#1+\i*0.24, #2-\j*0.24) {}; }}
+  \coordinate (#4) at (#1+0.36, #2-0.36);}
+% ================= (a) =================
+\node[hdr] at (0,3.05) {(a) Full-token transformer policy};
+\grid{0.0}{2.4}{blue!15}{f1}
+\grid{1.15}{2.4}{blue!15}{f2}
+\node at (2.55,2.04) {$\cdots$};
+\grid{3.0}{2.4}{blue!45}{f3}
+\node[font=\tiny, below] at (0.36,1.55) {$o_{t-T+1}$};
+\node[font=\tiny, below] at (3.36,1.55) {$o_t$ (new)};
+\draw[decorate, decoration={brace, amplitude=3pt, mirror}] (-0.1,1.12) -- node[below=2pt, font=\tiny]{$T$ frames $\times$ $N$ patch tokens} (3.82,1.12);
+\node[box, fill=red!7, minimum width=3.6cm] (tf) at (6.6,2.04) {$L$ transformer layers\\over $1+TN$ tokens};
+\node[box, minimum width=0.9cm] (a1) at (9.35,2.04) {$a_t$};
+\draw[->] (3.95,2.04) -- (tf.west);
+\draw[->] (tf) -- (a1);
+\node[cost] at (10.1,2.32) {per step: $\mathcal{O}(L\,T^2N^2)$ recompute};
+\node[cost] at (10.1,2.02) {\phantom{per step: }$\mathcal{O}(L\,TN^2)$ with KV cache};
+\node[cost] at (10.1,1.72) {state: $\mathcal{O}(L\,TN\,d)$ KV cache};
+% ================= (b) =================
+\begin{scope}[yshift=-2.75cm]
+\node[hdr] at (0,3.05) {(b) Sparse-token policy (SST shown; ST-Attn replaces the SSM by attention)};
+\foreach \i in {0,...,3} { \foreach \j in {0,...,3} {
+  \pgfmathtruncatemacro{\keep}{ ((\i==1)&&(\j==1)) || ((\i==2)&&(\j==1)) || ((\i==1)&&(\j==2)) || ((\i==3)&&(\j==3)) }
+  \ifnum\keep=1 \node[tok, fill=orange!75] at (\i*0.24, 2.4-\j*0.24) {};
+  \else \node[tok, fill=blue!10, draw=black!25] at (\i*0.24, 2.4-\j*0.24) {}; \fi }}
+\node[font=\tiny, below] at (0.36,1.55) {$o_t$: $N$ tokens};
+\node[box, fill=orange!10, minimum width=2.0cm] (sc) at (2.45,2.04) {selector: query $\ell$ attends\\to $N$ tokens, keep top-$k$};
+\node[box, fill=green!8, minimum width=1.9cm] (sp) at (4.85,2.04) {spatial mixer\\over $k{+}1$ tokens};
+\node[box, fill=violet!8, minimum width=2.3cm] (ssm) at (7.45,2.04) {selective SSM\\$h_t = \bar A_t h_{t-1} + \bar B_t e_t$};
+\node[box, minimum width=0.9cm] (a2) at (9.35,2.04) {$a_t$};
+\node[box, fill=black!4, minimum height=6mm, minimum width=3.3cm] (lang) at (3.65,0.7) {$\ell$: ``put the red block on the left pad''};
+\draw[->] (1.0,2.04) -- (sc.west);
+\draw[->] (sc) -- node[above, font=\tiny]{$k$} (sp);
+\draw[->] (sp) -- node[above, font=\tiny]{$e_t$} (ssm);
+\draw[->] (ssm) -- (a2);
+\draw[->] (lang.north -| sc.south) -- (sc.south);
+\draw[->] (lang.north -| sp.south) -- (sp.south);
+\draw[->, violet!70!black] (ssm.south east) ++(-0.25,0) to[out=-60, in=-120, looseness=6] node[below, font=\tiny]{$h_{t-1}$} ++(-0.5,0);
+\node[cost] at (10.1,2.32) {per step: $\mathcal{O}(N^2d + Nd^2 + L_s k^2 d + L_t d_i d_s)$};
+\node[cost] at (10.1,2.02) {\textcolor{green!40!black}{SST: independent of $T$; ST-Attn: $+1$ token/frame}};
+\node[cost] at (10.1,1.72) {state: $\mathcal{O}(L_t d_i d_s)$, fixed size};
+\end{scope}
+\end{tikzpicture}

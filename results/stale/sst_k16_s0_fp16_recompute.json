@@ -1,0 +1,16 @@
+{
+ "success": 0.08333333333333333,
+ "per_task": [
+  0.12,
+  0.1,
+  0.1,
+  0.08,
+  0.06,
+  0.04
+ ],
+ "mean_steps": 46.24,
+ "name": "sst_k16",
+ "seed": 0,
+ "precision": "fp16",
+ "mode": "recompute"
+}

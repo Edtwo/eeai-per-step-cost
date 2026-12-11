@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering\scriptsize\setlength{\tabcolsep}{4pt}
+\caption{Ablations of the token budget $k$ (of $N{=}64$) and the selection criterion for the SSM policy (query attn.\ = instruction-query attention, \cref{sec:method}). The $k{=}64$ row keeps every token. Latency: M4 GPU, batch 1 (constant in $T$).}
+\label{tab:ablation}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Budget & Scorer & Success (\%) & Action MSE & FP32 ms & FP16 ms \\
+\midrule
+$k{=}4$ & query attn. & 98.7 & 0.038 & -- & -- \\
+$k{=}8$ & query attn. & 97.3 & 0.038 & -- & -- \\
+$k{=}16$ (default) & query attn. & 95.2{\scriptsize$\pm$3.5} & 0.039 & -- & -- \\
+$k{=}32$ & query attn. & 98.0 & 0.038 & -- & -- \\
+$k{=}64$ (no pruning) & none (all) & 97.0 & 0.038 & -- & -- \\
+\midrule
+$k{=}16$ & MLP scorer & 61.3 & 0.081 & -- & -- \\
+$k{=}16$ & feature norm & 25.3 & 0.129 & -- & -- \\
+$k{=}16$ & random & 90.0{\scriptsize$\pm$2.0} & 0.099 & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
